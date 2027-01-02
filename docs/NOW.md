@@ -4,7 +4,7 @@
 
 ## 基线
 
-- **当前源码版本**：`3.0.0-beta.2`（与 `package.json` 保持一致）
+- **当前源码版本**：`3.0.0-beta.3`（与 `package.json` 保持一致）
 - **活跃主线**：`protocolVersion: 1` 零耦合协议封口 + 内置扩展（`core-mcp`）宿主解耦 + 跨 Agent Skills/MCP 加固
 - **近期已落地基线**：
   - 外部插件零耦合与黑盒 SDK：`protocol-contract-lock.test.mjs`、`zero-coupling-guard.test.mjs`、`CONTRACT.md`、`prismgate test` Mock Host。

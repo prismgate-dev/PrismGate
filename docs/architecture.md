@@ -1,6 +1,6 @@
 # PrismGate 架构
 
-本文描述 `3.0.0-beta.2` 的当前实现。产品插件不在本仓库的 `plugins/` 中维护，由市场安装。内置核心模块清单见 [inventory.md](inventory.md)。
+本文描述 `3.0.0-beta.3` 的当前实现。产品插件不在本仓库的 `plugins/` 中维护，由市场安装。内置核心模块清单见 [inventory.md](inventory.md)。
 
 ## 整体结构
 

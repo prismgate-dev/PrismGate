@@ -2,6 +2,12 @@
 
 本文件记录 `PrismGate` 的主要版本演进。应用会按版本标题截取更新说明，标题需包含可解析的版本号。
 
+## v3.0.0-beta.3 — 2027-01-03
+
+- **跨 Agent Skills 分发与多格式 MCP 全面加固**：针对不支持符号链接的客户端（Antigravity、Claude Desktop Cowork、OpenMausBot、TRAE CN）改为托管副本分发并自动检测更新；修复 Claude Desktop Windows `Local\Claude-3p` 与商店版 MSIX 识别、OpenMausBot 索引字段合规及 Kimi 1.x 目录遮蔽问题；对齐 GitHub Copilot、Cline、DeepSeek Harness（`cordis.patch.yml`）、Zed 与 JSONC 注释格式，并为长耗时生图/生视频工具配置 600s 超时与托管子密钥热重载。
+- **内置扩展架构解耦（M0–M5）**：引入私有 `packages/core-contracts/` 与构建期单一注册表 `scripts/builtin-registry.mjs`，将 `core-mcp` 与 `core-playground` 完整接入 `<BuiltinViewHost />` 与 `builtin.invoke` 运行时，宿主核心源码零硬编码；统一改用 `@prismgate/ui` 标准 `<Switch>` 组件并修复插件目录 Tailwind 样式扫描。
+- **四层插件 0 耦合完备性验证（V0–V5）**：新增 `npm run verify:architecture`（L1 TS AST、L2 真实打包依赖图/交付闭包/双 TypeChecker 契约快照、L3 逻辑自闭环与上游账本差分、L4 身份替换与 8/8 守卫变异自检）及 `prismgate verify`，并修复便携包 `stage.mjs` 遗漏 `packages/plugin-sdk/check.mjs` 的运行时依赖问题。
+
 ## v3.0.0-beta.2 — 2027-01-02
 
 - 概览按账号显示待同步的额度与算力，可单独刷新。刷新失败或仍无可核实数据时保留入口。
