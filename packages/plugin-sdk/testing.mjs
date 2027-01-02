@@ -431,17 +431,28 @@ export async function runBlackboxContractTest(dir, { strict = false, security = 
     const schema = await queryFn(ctx, {});
     validatePanelSchema(schema);
     record('panel-query-schema', 'CONTRACT.md#3.2', true, `blocks=${schema.blocks.length}`);
+    const actionFn = plugin?.panelAction ?? mod.panelAction;
+    if (typeof actionFn === 'function') {
+      record('panel-action-export', 'CONTRACT.md#3.2', true, 'panelAction 已导出');
+    }
   } else if (pluginKind === 'middleware') {
     const mwFn = plugin?.middleware ?? mod.middleware;
     if (typeof mwFn !== 'function') {
       throw new Error('中间件插件必须导出 middleware(ctx, hook, payload)');
     }
-    const firstHook = manifest.middleware?.hooks?.[0] || 'pre-route';
-    await mwFn(ctx, firstHook, { action: 'execute', request: { body: {} } });
-    record('middleware-dry-run', 'CONTRACT.md#3.3', true, `hook=${firstHook}`);
+    const hooks = Array.isArray(manifest.middleware?.hooks) && manifest.middleware.hooks.length > 0
+      ? manifest.middleware.hooks
+      : ['pre-route'];
+    for (const hookName of hooks) {
+      await mwFn(ctx, hookName, { action: 'execute', request: { body: {} } });
+    }
+    record('middleware-dry-run', 'CONTRACT.md#3.3', true, `hooks=${hooks.join(',')}`);
   } else {
     if (!plugin || typeof plugin.status !== 'function' || typeof plugin.accounts !== 'function' || typeof plugin.models !== 'function') {
       throw new Error('代码提供方必须导出标准 PrismGatePlugin（包含 status / accounts / models）');
+    }
+    if (typeof plugin.id === 'string' && plugin.id.trim() && plugin.id !== manifest.id) {
+      throw new Error(`代码提供方导出的 id（${plugin.id}）与清单 id（${manifest.id}）不一致`);
     }
     const st = await plugin.status(ctx);
     if (!st || typeof st !== 'object' || typeof st.running !== 'boolean' || !st.account || typeof st.account.state !== 'string') {
@@ -473,7 +484,22 @@ export async function runBlackboxContractTest(dir, { strict = false, security = 
       if (!execRes || typeof execRes !== 'object') {
         throw new Error('execute(ctx, req) 必须返回结果对象');
       }
+      const status = typeof execRes.status === 'number' ? execRes.status : 200;
+      const bodyState = execRes.body && typeof execRes.body === 'object' ? execRes.body.state : undefined;
+      if (status === 202 || bodyState === 'processing') {
+        const remote = typeof execRes.remote === 'string' && execRes.remote.trim()
+          ? execRes.remote.trim()
+          : (execRes.body && typeof execRes.body === 'object' && typeof execRes.body.remote === 'string' ? execRes.body.remote.trim() : '');
+        if (!remote) {
+          throw new Error('execute(ctx, req) 返回 202/processing 时必须提供可续查的非空 remote 标识');
+        }
+      }
+      if (status === 429) {
+        assertFailoverContract(execRes);
+      }
       record('provider-execute-smoke', 'CONTRACT.md#4', true, `status=${execRes.status ?? 'n/a'}`);
+    } else if (typeof plugin.execute === 'function' && modelList.length === 0) {
+      record('provider-execute-smoke', 'CONTRACT.md#4', true, 'unverified: models() 返回空列表，未覆盖 execute()');
     }
   }
 

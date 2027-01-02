@@ -1,0 +1,2419 @@
+{
+  "schemaVersion": 1,
+  "entry": "packages/plugin-sdk/index.d.ts",
+  "symbols": {
+    "AccountInfo": {
+      "kind": "interface",
+      "members": {
+        "checkedAt": {
+          "type": "number",
+          "optional": false,
+          "readonly": false
+        },
+        "credits": {
+          "type": "number | null",
+          "optional": false,
+          "readonly": false
+        },
+        "creditsCurrency": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "creditsLabel": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "creditsUnit": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "expiresAt": {
+          "type": "number | null",
+          "optional": false,
+          "readonly": false
+        },
+        "identityMissingHint": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "metrics": {
+          "type": "{ key: string; label: string; value: string | number; unit?: string | undefined; pct?: number | undefined; }[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "modelCount": {
+          "type": "number | null",
+          "optional": false,
+          "readonly": false
+        },
+        "note": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "quotas": {
+          "type": "AccountQuotaItem[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "quotaState": {
+          "type": "QuotaState | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "refreshAt": {
+          "type": "number | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "source": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "tier": {
+          "type": "string | null",
+          "optional": false,
+          "readonly": false
+        },
+        "tiers": {
+          "type": "PluginTier[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "tokens": {
+          "type": "number | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "AccountQuotaItem": {
+      "kind": "interface",
+      "members": {
+        "category": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "enforcement": {
+          "type": "\"hard\" | \"display\" | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "label": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "modality": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "modelId": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "remaining": {
+          "type": "number",
+          "optional": false,
+          "readonly": false
+        },
+        "scope": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "total": {
+          "type": "number",
+          "optional": false,
+          "readonly": false
+        },
+        "unit": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "AccountRecord": {
+      "kind": "interface",
+      "members": {
+        "accountInfo": {
+          "type": "AccountInfo | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "baseUrl": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "enabled": {
+          "type": "boolean",
+          "optional": false,
+          "readonly": false
+        },
+        "id": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "identity": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "label": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "meta": {
+          "type": "Record<string, string> | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "mode": {
+          "type": "\"web\" | \"api-key\" | \"device-oauth\" | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "modelCount": {
+          "type": "number | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "modelsUpdatedAt": {
+          "type": "number | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "profileId": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "status": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "statusReason": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "AccountSummary": {
+      "kind": "interface",
+      "members": {
+        "disabled": {
+          "type": "number",
+          "optional": false,
+          "readonly": false
+        },
+        "ready": {
+          "type": "number",
+          "optional": false,
+          "readonly": false
+        },
+        "state": {
+          "type": "\"ok\" | \"unknown\" | \"warn\" | \"missing\"",
+          "optional": false,
+          "readonly": false
+        },
+        "summary": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "total": {
+          "type": "number",
+          "optional": false,
+          "readonly": false
+        },
+        "warn": {
+          "type": "number",
+          "optional": false,
+          "readonly": false
+        }
+      }
+    },
+    "assertFailoverContract": {
+      "kind": "value",
+      "type": "(response: any, expected?: { status?: 429 | 403 | undefined; scope?: FailoverCooldownScope | undefined; cooldownScope?: FailoverCooldownScope | undefined; } | undefined) => any"
+    },
+    "buildCookieHeader": {
+      "kind": "value",
+      "type": "(cookies?: WebCookie[] | undefined) => string"
+    },
+    "ConfigField": {
+      "kind": "type",
+      "type": "ConfigField"
+    },
+    "ContributionSummary": {
+      "kind": "interface",
+      "members": {
+        "contributions": {
+          "type": "(ResolvedContributions & { pluginId: string; })[]",
+          "optional": false,
+          "readonly": false
+        },
+        "missingDependencies": {
+          "type": "string[]",
+          "optional": false,
+          "readonly": false
+        }
+      }
+    },
+    "cookieMap": {
+      "kind": "value",
+      "type": "(cookies?: WebCookie[] | undefined) => Map<string, string>"
+    },
+    "createMockPluginContext": {
+      "kind": "value",
+      "type": "(options?: MockPluginContextOptions | undefined) => MockPluginContext"
+    },
+    "createMockStore": {
+      "kind": "value",
+      "type": "(initial?: Record<string, any> | undefined) => MockStore"
+    },
+    "createMockWebFetch": {
+      "kind": "value",
+      "type": "(routes?: MockWebFetchRoutes | undefined) => MockWebFetchFn"
+    },
+    "createOpenAIHttpPlugin": {
+      "kind": "value",
+      "type": "(spec: { id: string; baseUrl: string; capabilities?: string[] | undefined; guides?: ((ctx: PluginContext) => PluginGuide[]) | undefined; }) => PrismGatePlugin"
+    },
+    "definePlugin": {
+      "kind": "value",
+      "type": "{ (plugin: PrismGatePlugin): PrismGatePlugin; <T extends (MiddlewarePlugin | PanelPlugin) & { id: string; }>(plugin: T): T; }"
+    },
+    "evaluateEntitlement": {
+      "kind": "value",
+      "type": "(input?: { accountRequired?: boolean | undefined; account?: Record<string, unknown> | Partial<StoredAccount> | undefined; model?: Record<string, unknown> | Partial<...> | undefined; evidence?: boolean | undefined; tiers?: PluginTier[] | ... 1 more ... | undefined; } | undefined) => { ...; }"
+    },
+    "ExtensionContext": {
+      "kind": "type",
+      "type": "ExtensionContext"
+    },
+    "ExternalKeepaliveResult": {
+      "kind": "interface",
+      "members": {
+        "cookies": {
+          "type": "WebCookie[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "currentUrl": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "error": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "failure": {
+          "type": "\"expired\" | \"verification\" | \"network\" | \"error\" | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "label": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "ok": {
+          "type": "boolean",
+          "optional": false,
+          "readonly": false
+        }
+      }
+    },
+    "ExternalLoginResult": {
+      "kind": "interface",
+      "members": {
+        "cookies": {
+          "type": "WebCookie[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "currentUrl": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "error": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "label": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "ok": {
+          "type": "boolean",
+          "optional": false,
+          "readonly": false
+        },
+        "profileDir": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "FailoverCooldownScope": {
+      "kind": "type",
+      "type": "FailoverCooldownScope"
+    },
+    "failoverError": {
+      "kind": "value",
+      "type": "(options?: FailoverErrorOptions | undefined) => FailoverErrorResponse"
+    },
+    "FailoverErrorOptions": {
+      "kind": "interface",
+      "members": {
+        "code": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "cooldownScope": {
+          "type": "FailoverCooldownScope | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "error": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "retryAfterMs": {
+          "type": "number | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "scope": {
+          "type": "FailoverCooldownScope | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "status": {
+          "type": "429 | 403 | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "FailoverErrorResponse": {
+      "kind": "interface",
+      "members": {
+        "body": {
+          "type": "{ code: string; retryable: true; error: string; }",
+          "optional": false,
+          "readonly": false
+        },
+        "cooldownScope": {
+          "type": "FailoverCooldownScope",
+          "optional": false,
+          "readonly": false
+        },
+        "retryable": {
+          "type": "true",
+          "optional": false,
+          "readonly": false
+        },
+        "retryAfterMs": {
+          "type": "number",
+          "optional": false,
+          "readonly": false
+        },
+        "status": {
+          "type": "429 | 403",
+          "optional": false,
+          "readonly": false
+        }
+      }
+    },
+    "formatUnavailableReason": {
+      "kind": "value",
+      "type": "(code?: string | null | undefined, detail?: unknown) => string | null"
+    },
+    "HostCompatibilityResult": {
+      "kind": "interface",
+      "members": {
+        "compatible": {
+          "type": "boolean",
+          "optional": false,
+          "readonly": false
+        },
+        "currentHostVersion": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "minHostVersion": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "reason": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "MiddlewareHook": {
+      "kind": "type",
+      "type": "MiddlewareHook"
+    },
+    "MiddlewarePayload": {
+      "kind": "interface",
+      "members": {
+        "action": {
+          "type": "\"execute\"",
+          "optional": false,
+          "readonly": false
+        },
+        "error": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "request": {
+          "type": "{ [key: string]: unknown; body?: Record<string, unknown> | undefined; }",
+          "optional": false,
+          "readonly": false
+        },
+        "result": {
+          "type": "{ [key: string]: unknown; body?: Record<string, unknown> | undefined; } | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "MiddlewarePlugin": {
+      "kind": "interface",
+      "members": {
+        "id": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "middleware": {
+          "type": "(ctx: ExtensionContext, hook: MiddlewareHook, payload: MiddlewarePayload) => void | Partial<MiddlewarePayload> | Promise<...>",
+          "optional": false,
+          "readonly": false
+        },
+        "onEvent": {
+          "type": "((ctx: ExtensionContext, event: PluginEvent) => void | Promise<void>) | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "MockPluginContext": {
+      "kind": "interface",
+      "members": {
+        "accounts": {
+          "type": "{ list(): (StoredAccount & { revision: string; })[]; update(accountId: string, expectedRevision: string, patch: Partial<Omit<StoredAccount, \"id\" | \"revision\">> & Record<...>): boolean; }",
+          "optional": false,
+          "readonly": false
+        },
+        "config": {
+          "type": "{ get(): Record<string, unknown>; }",
+          "optional": false,
+          "readonly": false
+        },
+        "contributions": {
+          "type": "{ list(): ContributionSummary; }",
+          "optional": false,
+          "readonly": false
+        },
+        "dataDir": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "lifecycle": {
+          "type": "{ isRunning(): boolean; }",
+          "optional": false,
+          "readonly": false
+        },
+        "manifest": {
+          "type": "PluginManifest",
+          "optional": false,
+          "readonly": false
+        },
+        "pluginDir": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "store": {
+          "type": "PluginStore",
+          "optional": false,
+          "readonly": false
+        },
+        "webEval": {
+          "type": "(profileId: string, url: string, script: string, opts?: WebEvalOptions | undefined) => Promise<any>",
+          "optional": false,
+          "readonly": false
+        },
+        "webFetch": {
+          "type": "MockWebFetchFn",
+          "optional": false,
+          "readonly": false
+        }
+      }
+    },
+    "MockPluginContextOptions": {
+      "kind": "interface",
+      "members": {
+        "accounts": {
+          "type": "Partial<StoredAccount>[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "dataDir": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "id": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "manifest": {
+          "type": "Partial<PluginManifest> | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "name": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "store": {
+          "type": "PluginStore | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "webEval": {
+          "type": "((profileId: string, url: string, script: string, opts?: WebEvalOptions | undefined) => Promise<any>) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "webFetch": {
+          "type": "MockWebFetchRoutes | MockWebFetchFn | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "MockStore": {
+      "kind": "interface",
+      "members": {
+        "read": {
+          "type": "(key: string) => any",
+          "optional": false,
+          "readonly": false
+        },
+        "save": {
+          "type": "(key: string, value: any) => void",
+          "optional": false,
+          "readonly": false
+        },
+        "snapshot": {
+          "type": "() => Record<string, any>",
+          "optional": false,
+          "readonly": false
+        }
+      }
+    },
+    "MockWebFetchCall": {
+      "kind": "interface",
+      "members": {
+        "init": {
+          "type": "WebFetchInit",
+          "optional": false,
+          "readonly": false
+        },
+        "profileId": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "url": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        }
+      }
+    },
+    "MockWebFetchFn": {
+      "kind": "interface",
+      "members": {
+        "calls": {
+          "type": "MockWebFetchCall[]",
+          "optional": false,
+          "readonly": false
+        }
+      }
+    },
+    "MockWebFetchHandler": {
+      "kind": "type",
+      "type": "MockWebFetchHandler"
+    },
+    "MockWebFetchRouteResult": {
+      "kind": "interface",
+      "members": {
+        "body": {
+          "type": "unknown",
+          "optional": true,
+          "readonly": false
+        },
+        "buffer": {
+          "type": "(() => Buffer) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "headers": {
+          "type": "Record<string, string | string[]> | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "json": {
+          "type": "unknown",
+          "optional": true,
+          "readonly": false
+        },
+        "ok": {
+          "type": "boolean | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "status": {
+          "type": "number | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "text": {
+          "type": "string | (() => string) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "url": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "MockWebFetchRoutes": {
+      "kind": "type",
+      "type": "MockWebFetchRoutes"
+    },
+    "ModelAccountOption": {
+      "kind": "interface",
+      "members": {
+        "accountId": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "quotaState": {
+          "type": "QuotaState",
+          "optional": false,
+          "readonly": false
+        },
+        "requiredTier": {
+          "type": "string | null",
+          "optional": false,
+          "readonly": false
+        },
+        "tier": {
+          "type": "string | null",
+          "optional": false,
+          "readonly": false
+        },
+        "unavailableReason": {
+          "type": "\"exhausted\" | \"tier\" | \"offline\" | \"busy\" | null",
+          "optional": false,
+          "readonly": false
+        }
+      }
+    },
+    "ModelInfo": {
+      "kind": "interface",
+      "stringIndex": "unknown",
+      "members": {
+        "accountId": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "accountIds": {
+          "type": "string[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "accountOptions": {
+          "type": "ModelAccountOption[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "allowed": {
+          "type": "boolean | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "badge": {
+          "type": "string | { label: string; accent?: boolean | undefined; title?: string | undefined; } | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "canTestWhenOffline": {
+          "type": "boolean | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "category": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "eligibleAccountCount": {
+          "type": "number | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "enabled": {
+          "type": "boolean | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "guideUrl": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "id": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "offline": {
+          "type": "boolean | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "offlineGuide": {
+          "type": "string | { label?: string | undefined; detail?: string | undefined; } | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "quota": {
+          "type": "{ remaining?: number | undefined; total?: number | undefined; } | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "quotas": {
+          "type": "AccountQuotaItem[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "quotaState": {
+          "type": "QuotaState | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "remaining": {
+          "type": "number | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "requiredTier": {
+          "type": "string | null | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "source": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "tier": {
+          "type": "string | null | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "title": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "totalAccountCount": {
+          "type": "number | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "unavailableReason": {
+          "type": "\"exhausted\" | \"tier\" | \"offline\" | \"busy\" | null | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "normalizeBaseUrl": {
+      "kind": "value",
+      "type": "(value: string) => string"
+    },
+    "PanelAction": {
+      "kind": "type",
+      "type": "PanelAction"
+    },
+    "PanelField": {
+      "kind": "type",
+      "type": "PanelField"
+    },
+    "PanelPlugin": {
+      "kind": "interface",
+      "members": {
+        "id": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "onEvent": {
+          "type": "((ctx: ExtensionContext, event: PluginEvent) => void | Promise<void>) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "panelAction": {
+          "type": "((ctx: ExtensionContext, args: { actionId: string; payload: unknown; }) => unknown) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "panelQuery": {
+          "type": "((ctx: ExtensionContext, args: Record<string, unknown>) => PluginPanelSchema | Promise<PluginPanelSchema>) | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "PluginCapability": {
+      "kind": "type",
+      "type": "PluginCapability"
+    },
+    "PluginContext": {
+      "kind": "interface",
+      "members": {
+        "accounts": {
+          "type": "{ list(): (StoredAccount & { revision: string; })[]; update(accountId: string, expectedRevision: string, patch: Partial<Omit<StoredAccount, \"id\" | \"revision\">> & Record<...>): boolean; }",
+          "optional": false,
+          "readonly": false
+        },
+        "config": {
+          "type": "{ get(): Record<string, unknown>; }",
+          "optional": false,
+          "readonly": false
+        },
+        "contributions": {
+          "type": "{ list(): ContributionSummary; }",
+          "optional": false,
+          "readonly": false
+        },
+        "lifecycle": {
+          "type": "{ isRunning(): boolean; }",
+          "optional": false,
+          "readonly": false
+        },
+        "manifest": {
+          "type": "PluginManifest",
+          "optional": false,
+          "readonly": false
+        },
+        "pluginDir": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "store": {
+          "type": "PluginStore",
+          "optional": false,
+          "readonly": false
+        },
+        "webEval": {
+          "type": "((profileId: string, url: string, script: string, opts?: WebEvalOptions | undefined) => Promise<any>) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "webFetch": {
+          "type": "((profileId: string, url: string, init?: WebFetchInit | undefined) => Promise<WebFetchResponse>) | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "PluginContributions": {
+      "kind": "interface",
+      "members": {
+        "commands": {
+          "type": "{ id: string; title: string; category?: string | undefined; shortcut?: string | undefined; description?: string | undefined; keywords?: string[] | undefined; pageKey?: string | undefined; panelId?: string | undefined; actionId?: string | undefined; }[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "events": {
+          "type": "SystemEventName[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "mediaResolvers": {
+          "type": "string[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "settings": {
+          "type": "ConfigField[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "views": {
+          "type": "{ id: string; title: string; icon?: string | undefined; placement?: string | undefined; order?: number | undefined; }[] | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "PluginEndpoint": {
+      "kind": "type",
+      "type": "PluginEndpoint"
+    },
+    "PluginEvent": {
+      "kind": "interface",
+      "members": {
+        "payload": {
+          "type": "Record<string, unknown>",
+          "optional": false,
+          "readonly": false
+        },
+        "timestamp": {
+          "type": "number",
+          "optional": false,
+          "readonly": false
+        },
+        "type": {
+          "type": "SystemEventName",
+          "optional": false,
+          "readonly": false
+        }
+      }
+    },
+    "PluginExecuteRequest": {
+      "kind": "interface",
+      "stringIndex": "unknown",
+      "members": {
+        "accountId": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "body": {
+          "type": "Record<string, unknown> | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "kind": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "model": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "profileId": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "remote": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "revision": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "runId": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "task": {
+          "type": "unknown",
+          "optional": true,
+          "readonly": false
+        },
+        "webRevision": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "PluginExecuteResult": {
+      "kind": "interface",
+      "stringIndex": "unknown",
+      "members": {
+        "audio": {
+          "type": "unknown",
+          "optional": true,
+          "readonly": false
+        },
+        "body": {
+          "type": "any",
+          "optional": true,
+          "readonly": false
+        },
+        "delegateHttp": {
+          "type": "boolean | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "invalidateModels": {
+          "type": "boolean | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "keepAliveMs": {
+          "type": "number | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "markSessionFailure": {
+          "type": "\"expired\" | \"verification\" | \"network\" | \"error\" | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "status": {
+          "type": "number | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "PluginFactoryTools": {
+      "kind": "interface",
+      "members": {
+        "buildCookieHeader": {
+          "type": "(cookies?: WebCookie[] | undefined) => string",
+          "optional": false,
+          "readonly": false
+        },
+        "cookieMap": {
+          "type": "(cookies?: WebCookie[] | undefined) => Map<string, string>",
+          "optional": false,
+          "readonly": false
+        },
+        "failoverError": {
+          "type": "(options?: FailoverErrorOptions | undefined) => FailoverErrorResponse",
+          "optional": false,
+          "readonly": false
+        },
+        "provider": {
+          "type": "(spec: { id: string; webUrl?: string | undefined; defaultUrl?: string | undefined; guides?: ((ctx: PluginContext) => PluginGuide[]) | undefined; }) => PrismGatePlugin",
+          "optional": false,
+          "readonly": false
+        },
+        "webProvider": {
+          "type": "(spec: WebProviderOptions) => PrismGatePlugin",
+          "optional": false,
+          "readonly": false
+        }
+      }
+    },
+    "PluginGuide": {
+      "kind": "interface",
+      "members": {
+        "description": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "id": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "kind": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "localFile": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "localLabel": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "profileScoped": {
+          "type": "boolean | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "title": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "url": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "urlLabel": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "PluginKind": {
+      "kind": "type",
+      "type": "PluginKind"
+    },
+    "PluginManifest": {
+      "kind": "interface",
+      "stringIndex": "unknown",
+      "members": {
+        "accountDriver": {
+          "type": "\"web\" | \"api-key\" | \"device-oauth\" | \"web+api-key\" | \"none\" | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "accountPrompt": {
+          "type": "{ title?: string | undefined; identifierLabel?: string | undefined; identifierPlaceholder?: string | undefined; syncLabel?: string | undefined; labelField?: { label?: string | undefined; placeholder?: string | undefined; } | undefined; secretField?: { ...; } | undefined; hideBaseUrl?: boolean | undefined; extraField...",
+          "optional": true,
+          "readonly": false
+        },
+        "adapter": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "capabilities": {
+          "type": "PluginCapability[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "configSchema": {
+          "type": "ConfigField[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "contributes": {
+          "type": "PluginContributions | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "creditsDisplay": {
+          "type": "{ label?: string | undefined; unit?: string | undefined; currency?: string | undefined; } | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "entry": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "family": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "id": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "identityMissingHint": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "mediaHosts": {
+          "type": "string[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "middleware": {
+          "type": "PluginMiddlewareContribution | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "minHostVersion": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "name": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "notices": {
+          "type": "string[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "optionalDependencies": {
+          "type": "string[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "panel": {
+          "type": "PluginPanelContribution | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "panelIcon": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "permissions": {
+          "type": "PluginPermissions | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "pluginKind": {
+          "type": "PluginKind | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "prerequisites": {
+          "type": "PluginPrerequisite[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "protocolVersion": {
+          "type": "1",
+          "optional": false,
+          "readonly": false
+        },
+        "provides": {
+          "type": "string[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "requires": {
+          "type": "string[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "riskNote": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "runtime": {
+          "type": "{ type: \"openai-http\"; baseUrl: string; } | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "service": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "summary": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "theme": {
+          "type": "PluginThemeContribution | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "tiers": {
+          "type": "PluginTier[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "usage": {
+          "type": "PluginUsage | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "version": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        }
+      }
+    },
+    "PluginMiddlewareContribution": {
+      "kind": "interface",
+      "members": {
+        "hooks": {
+          "type": "MiddlewareHook[]",
+          "optional": false,
+          "readonly": false
+        },
+        "order": {
+          "type": "number | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "timeoutMs": {
+          "type": "number | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "PluginPanelBlock": {
+      "kind": "type",
+      "type": "PluginPanelBlock"
+    },
+    "PluginPanelContribution": {
+      "kind": "interface",
+      "members": {
+        "group": {
+          "type": "\"workspace\" | \"manage\" | \"extensions\" | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "icon": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "label": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "order": {
+          "type": "number | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "refreshable": {
+          "type": "boolean | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "schema": {
+          "type": "PluginPanelSchema | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "PluginPanelSchema": {
+      "kind": "interface",
+      "members": {
+        "blocks": {
+          "type": "PluginPanelBlock[]",
+          "optional": false,
+          "readonly": false
+        },
+        "description": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "subtitle": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "title": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "PluginPermissions": {
+      "kind": "interface",
+      "members": {
+        "browser": {
+          "type": "boolean | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "cli": {
+          "type": "string[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "filesystem": {
+          "type": "\"none\" | \"plugin-data\" | \"host\" | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "network": {
+          "type": "string[] | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "PluginPrerequisite": {
+      "kind": "interface",
+      "members": {
+        "command": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "hint": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "install": {
+          "type": "PluginPrerequisiteInstall | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "kind": {
+          "type": "\"cli\" | \"env\"",
+          "optional": false,
+          "readonly": false
+        },
+        "label": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "name": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "optional": {
+          "type": "boolean | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "postInstallHint": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "registry": {
+          "type": "PluginPrerequisiteRegistry | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "versionArgs": {
+          "type": "string[] | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "PluginPrerequisiteInstall": {
+      "kind": "interface",
+      "members": {
+        "manager": {
+          "type": "\"pip\" | \"npm\" | \"uv\"",
+          "optional": false,
+          "readonly": false
+        },
+        "package": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        }
+      }
+    },
+    "PluginPrerequisiteRegistry": {
+      "kind": "interface",
+      "members": {
+        "package": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "type": {
+          "type": "\"npm\" | \"pypi\"",
+          "optional": false,
+          "readonly": false
+        }
+      }
+    },
+    "PluginSecurityFinding": {
+      "kind": "interface",
+      "members": {
+        "code": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "file": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "message": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "severity": {
+          "type": "\"low\" | \"high\" | \"medium\"",
+          "optional": false,
+          "readonly": false
+        }
+      }
+    },
+    "PluginSecurityReport": {
+      "kind": "interface",
+      "members": {
+        "findings": {
+          "type": "PluginSecurityFinding[]",
+          "optional": false,
+          "readonly": false
+        },
+        "level": {
+          "type": "\"warn\" | \"pass\" | \"block\"",
+          "optional": false,
+          "readonly": false
+        }
+      }
+    },
+    "PluginStatus": {
+      "kind": "interface",
+      "members": {
+        "account": {
+          "type": "AccountSummary",
+          "optional": false,
+          "readonly": false
+        },
+        "accountDriver": {
+          "type": "\"web\" | \"api-key\" | \"device-oauth\" | \"web+api-key\" | \"none\" | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "defaultUrl": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "guides": {
+          "type": "PluginGuide[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "id": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "running": {
+          "type": "boolean",
+          "optional": false,
+          "readonly": false
+        },
+        "supportsWebAuth": {
+          "type": "boolean | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "usage": {
+          "type": "PluginUsage | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "webUrl": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "PluginStore": {
+      "kind": "interface",
+      "members": {
+        "read": {
+          "type": "(key: string) => any",
+          "optional": false,
+          "readonly": false
+        },
+        "save": {
+          "type": "(key: string, value: any) => void",
+          "optional": false,
+          "readonly": false
+        }
+      }
+    },
+    "PluginThemeContribution": {
+      "kind": "interface",
+      "members": {
+        "css": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "effects": {
+          "type": "PluginThemeEffects | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "id": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "mode": {
+          "type": "\"dark\" | \"light\" | \"dual\"",
+          "optional": false,
+          "readonly": false
+        },
+        "name": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "tokens": {
+          "type": "Record<string, string> | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "variants": {
+          "type": "{ dark: ThemeVariant; light: ThemeVariant; } | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "PluginThemeEffects": {
+      "kind": "interface",
+      "members": {
+        "colors": {
+          "type": "string[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "density": {
+          "type": "number | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "interactive": {
+          "type": "boolean | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "opacity": {
+          "type": "number | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "preset": {
+          "type": "\"none\" | \"particles\" | \"aurora\" | \"grid-pulse\" | \"rain\" | \"spotlight\"",
+          "optional": false,
+          "readonly": false
+        },
+        "speed": {
+          "type": "number | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "PluginTier": {
+      "kind": "interface",
+      "members": {
+        "id": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "label": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "rank": {
+          "type": "number",
+          "optional": false,
+          "readonly": false
+        },
+        "tone": {
+          "type": "\"warn\" | \"info\" | \"success\" | \"muted\" | \"accent\" | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "PluginUsage": {
+      "kind": "interface",
+      "members": {
+        "note": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "steps": {
+          "type": "string[]",
+          "optional": false,
+          "readonly": false
+        },
+        "summary": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        }
+      }
+    },
+    "PrismGatePlugin": {
+      "kind": "interface",
+      "members": {
+        "accounts": {
+          "type": "(ctx: PluginContext, op: string, args?: Record<string, unknown> | undefined) => Promise<any>",
+          "optional": false,
+          "readonly": false
+        },
+        "cancel": {
+          "type": "((ctx: PluginContext, args?: { [key: string]: unknown; id?: string | undefined; } | undefined) => Promise<boolean | void>) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "deviceAuthPoll": {
+          "type": "((ctx: PluginContext, args?: Record<string, unknown> | undefined) => Promise<Record<string, unknown>>) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "deviceAuthStart": {
+          "type": "((ctx: PluginContext, args?: Record<string, unknown> | undefined) => Promise<Record<string, unknown>>) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "endpoint": {
+          "type": "((ctx: PluginContext, args?: { accountId?: string | undefined; } | undefined) => PluginEndpoint | Promise<PluginEndpoint>) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "execute": {
+          "type": "((ctx: PluginContext, body: PluginExecuteRequest) => Promise<PluginExecuteResult>) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "executeStream": {
+          "type": "((ctx: PluginContext, body: PluginExecuteRequest) => Promise<PluginExecuteResult> | AsyncIterable<unknown>) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "externalKeepalive": {
+          "type": "((ctx: PluginContext, args?: { profileId?: string | undefined; accountId?: string | undefined; manual?: boolean | undefined; refreshInfo?: boolean | undefined; label?: string | undefined; } | undefined) => Promise<...>) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "externalLogin": {
+          "type": "((ctx: PluginContext, args?: Record<string, unknown> | undefined) => Promise<ExternalLoginResult>) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "guides": {
+          "type": "((ctx: PluginContext) => PluginGuide[]) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "id": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "isRunning": {
+          "type": "((ctx: PluginContext) => Promise<boolean>) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "models": {
+          "type": "(ctx: PluginContext, args?: { accountId?: string | undefined; pausedAccountIds?: string[] | undefined; force?: boolean | undefined; } | undefined) => Promise<ModelInfo[]>",
+          "optional": false,
+          "readonly": false
+        },
+        "onEvent": {
+          "type": "((ctx: PluginContext, event: PluginEvent) => void | Promise<void>) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "port": {
+          "type": "number | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "power": {
+          "type": "((ctx: PluginContext, op: \"start\" | \"stop\") => Promise<boolean>) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "refreshModels": {
+          "type": "((ctx: PluginContext, args?: { accountId?: string | undefined; pausedAccountIds?: string[] | undefined; } | undefined) => Promise<ModelInfo[]>) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "service": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "status": {
+          "type": "(ctx: PluginContext) => Promise<PluginStatus>",
+          "optional": false,
+          "readonly": false
+        },
+        "syncWebAccount": {
+          "type": "((ctx: PluginContext, args?: SyncWebAccountArgs | undefined) => Promise<SyncWebAccountResult>) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "testModel": {
+          "type": "((ctx: PluginContext, args: { model: string; prompt: string; kind?: string | undefined; }) => Promise<any>) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "webAuthConfig": {
+          "type": "((ctx?: PluginContext | undefined) => WebAuthConfig) | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "provider": {
+      "kind": "value",
+      "type": "(spec: { id: string; webUrl?: string | undefined; defaultUrl?: string | undefined; guides?: ((ctx: PluginContext) => PluginGuide[]) | undefined; }) => PrismGatePlugin"
+    },
+    "QuotaState": {
+      "kind": "type",
+      "type": "QuotaState"
+    },
+    "ResolvedContributions": {
+      "kind": "interface",
+      "members": {
+        "commands": {
+          "type": "{ id: string; title: string; category?: string | undefined; shortcut?: string | undefined; description?: string | undefined; keywords?: string[] | undefined; pageKey?: string | undefined; panelId?: string | undefined; actionId?: string | undefined; }[]",
+          "optional": false,
+          "readonly": false
+        },
+        "events": {
+          "type": "SystemEventName[]",
+          "optional": false,
+          "readonly": false
+        },
+        "mediaResolvers": {
+          "type": "string[]",
+          "optional": false,
+          "readonly": false
+        },
+        "middleware": {
+          "type": "PluginMiddlewareContribution[]",
+          "optional": false,
+          "readonly": false
+        },
+        "settings": {
+          "type": "ConfigField[]",
+          "optional": false,
+          "readonly": false
+        },
+        "themes": {
+          "type": "PluginThemeContribution[]",
+          "optional": false,
+          "readonly": false
+        },
+        "views": {
+          "type": "{ id: string; title: string; icon?: string | undefined; placement?: string | undefined; order?: number | undefined; }[]",
+          "optional": false,
+          "readonly": false
+        }
+      }
+    },
+    "StoredAccount": {
+      "kind": "interface",
+      "members": {
+        "accountInfo": {
+          "type": "AccountInfo | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "apiKey": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "baseUrl": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "cachedModels": {
+          "type": "ModelInfo[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "discoveryRevision": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "enabled": {
+          "type": "boolean",
+          "optional": false,
+          "readonly": false
+        },
+        "id": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "identity": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "label": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "meta": {
+          "type": "Record<string, string> | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "mode": {
+          "type": "\"web\" | \"api-key\" | \"device-oauth\" | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "modelCount": {
+          "type": "number | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "modelsUpdatedAt": {
+          "type": "number | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "profileId": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "quota": {
+          "type": "{ remaining?: number | undefined; total?: number | undefined; } | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "quotas": {
+          "type": "AccountQuotaItem[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "quotaState": {
+          "type": "QuotaState | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "revision": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "session": {
+          "type": "Record<string, unknown> | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "sessionRevision": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "status": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "statusReason": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "tier": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "updatedAt": {
+          "type": "number | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "summarizeAccounts": {
+      "kind": "value",
+      "type": "(items?: { enabled?: boolean | undefined; status?: string | undefined; }[] | undefined) => AccountSummary"
+    },
+    "SyncWebAccountArgs": {
+      "kind": "interface",
+      "members": {
+        "cookies": {
+          "type": "WebCookie[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "currentUrl": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "interactive": {
+          "type": "boolean | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "label": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "manual": {
+          "type": "boolean | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "profileId": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "refreshInfo": {
+          "type": "boolean | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "SyncWebAccountResult": {
+      "kind": "interface",
+      "members": {
+        "closeLogin": {
+          "type": "boolean",
+          "optional": false,
+          "readonly": false
+        },
+        "label": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "ok": {
+          "type": "boolean",
+          "optional": false,
+          "readonly": false
+        },
+        "profileDir": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "SYSTEM_EVENTS": {
+      "kind": "value",
+      "type": "readonly SystemEventName[]"
+    },
+    "SystemEventName": {
+      "kind": "type",
+      "type": "SystemEventName"
+    },
+    "ThemeVariant": {
+      "kind": "type",
+      "type": "ThemeVariant"
+    },
+    "validateContributions": {
+      "kind": "value",
+      "type": "(value: unknown) => PluginContributions"
+    },
+    "WebAuthConfig": {
+      "kind": "interface",
+      "members": {
+        "cookieDomains": {
+          "type": "string[]",
+          "optional": false,
+          "readonly": false
+        },
+        "externalBrowserAuth": {
+          "type": "boolean | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "requiredCookies": {
+          "type": "string[] | string[][]",
+          "optional": false,
+          "readonly": false
+        },
+        "webUrl": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "WebCookie": {
+      "kind": "interface",
+      "stringIndex": "unknown",
+      "members": {
+        "domain": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "name": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "path": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "value": {
+          "type": "string | number | boolean",
+          "optional": false,
+          "readonly": false
+        }
+      }
+    },
+    "WebEvalOptions": {
+      "kind": "interface",
+      "members": {
+        "initScript": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "passive": {
+          "type": "boolean | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "reload": {
+          "type": "boolean | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "WebFetchInit": {
+      "kind": "interface",
+      "members": {
+        "body": {
+          "type": "any",
+          "optional": true,
+          "readonly": false
+        },
+        "headers": {
+          "type": "Record<string, string> | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "method": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "redirect": {
+          "type": "\"error\" | \"follow\" | \"manual\" | undefined",
+          "optional": true,
+          "readonly": false
+        }
+      }
+    },
+    "WebFetchResponse": {
+      "kind": "interface",
+      "members": {
+        "buffer": {
+          "type": "() => Buffer",
+          "optional": false,
+          "readonly": false
+        },
+        "headers": {
+          "type": "Record<string, string | string[]>",
+          "optional": false,
+          "readonly": false
+        },
+        "json": {
+          "type": "() => any",
+          "optional": false,
+          "readonly": false
+        },
+        "ok": {
+          "type": "boolean",
+          "optional": false,
+          "readonly": false
+        },
+        "status": {
+          "type": "number",
+          "optional": false,
+          "readonly": false
+        },
+        "text": {
+          "type": "() => string",
+          "optional": false,
+          "readonly": false
+        },
+        "url": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        }
+      }
+    },
+    "webProvider": {
+      "kind": "value",
+      "type": "(spec: WebProviderOptions) => PrismGatePlugin"
+    },
+    "WebProviderOptions": {
+      "kind": "interface",
+      "members": {
+        "accountInfoNote": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "cookieDomains": {
+          "type": "string[] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "defaultUrl": {
+          "type": "string | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "discoverModels": {
+          "type": "((ctx: PluginContext, account: StoredAccount) => ModelInfo[] | Promise<ModelInfo[]>) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "execute": {
+          "type": "((ctx: PluginContext, req: PluginExecuteRequest & { account: StoredAccount; saveSession: (nextSession: Record<string, unknown>) => void; }) => Promise<...>) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "externalBrowserAuth": {
+          "type": "boolean | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "externalIdentity": {
+          "type": "((ctx: PluginContext, args: { profileId: string; account?: StoredAccount | undefined; refresh: boolean; reveal: boolean; }) => string | Promise<string | null | undefined> | null | undefined) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "externalKeepalive": {
+          "type": "((ctx: PluginContext, args: { profileId?: string | undefined; accountId?: string | undefined; }) => Promise<ExternalKeepaliveResult>) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "externalLogin": {
+          "type": "((ctx: PluginContext, args: Record<string, unknown>) => Promise<ExternalLoginResult>) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "extractSession": {
+          "type": "((ctx: PluginContext, args: { cookies: WebCookie[]; currentUrl: string; profileId: string; label?: string | undefined; }) => Promise<{ session: Record<string, unknown>; label?: string | undefined; }> | { ...; }) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "guides": {
+          "type": "((ctx: PluginContext) => PluginGuide[]) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "id": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        },
+        "loginReady": {
+          "type": "((page: URL) => boolean) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "models": {
+          "type": "((ctx: PluginContext, account: StoredAccount) => ModelInfo[] | Promise<ModelInfo[]>) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "onRemoveAccount": {
+          "type": "((ctx: PluginContext, args: { accountId?: string | undefined; profileId?: string | undefined; }) => void | Promise<void>) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "pageIdentity": {
+          "type": "((origin: string, mask: (value: string) => string | null, reveal: boolean) => string | null) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "readAccountInfo": {
+          "type": "((ctx: PluginContext, args: { profileId: string; session: Record<string, unknown>; }) => Partial<AccountInfo> | Promise<Partial<AccountInfo> | null | undefined> | null | undefined) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "requiredCookies": {
+          "type": "string[] | string[][] | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "testModel": {
+          "type": "((ctx: PluginContext, args: { model: string; prompt: string; kind?: string | undefined; account: StoredAccount; }) => Promise<any>) | undefined",
+          "optional": true,
+          "readonly": false
+        },
+        "webUrl": {
+          "type": "string",
+          "optional": false,
+          "readonly": false
+        }
+      }
+    }
+  }
+}

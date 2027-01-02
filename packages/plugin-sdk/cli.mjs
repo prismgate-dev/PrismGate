@@ -589,6 +589,50 @@ jobs:
     }
     process.exitCode = 1;
   }
+} else if (command === 'verify') {
+  const targetDir = resolve(args[0] || process.cwd());
+  try {
+    const result = await runBlackboxContractTest(targetDir, {
+      strict: values.strict !== false,
+      security: true,
+    });
+    const unverified = result.checks.filter((c) => String(c.detail || '').startsWith('unverified:'));
+    const verdict = !result.ok ? 'FAIL' : unverified.length > 0 ? 'UNVERIFIED' : 'PASS';
+    const payload = {
+      schemaVersion: 1,
+      verdict,
+      id: result.id,
+      version: result.version,
+      pluginKind: result.pluginKind,
+      codePlugin: result.codePlugin,
+      summary: {
+        required: result.checks.length,
+        passed: result.checks.filter((c) => c.ok && !String(c.detail || '').startsWith('unverified:')).length,
+        failed: result.checks.filter((c) => !c.ok).length,
+        unverified: unverified.length,
+      },
+      checks: result.checks,
+    };
+    if (values.json) {
+      console.log(JSON.stringify(payload, null, 2));
+    } else {
+      console.log(`${verdict === 'PASS' ? '✔' : verdict === 'UNVERIFIED' ? '⚠' : '✖'} ${result.id}@${result.version} [${verdict}]`);
+      for (const item of result.checks) {
+        console.log(`  - ${item.name} (${item.clause}): ${item.detail}`);
+      }
+    }
+    process.exitCode = verdict === 'PASS' ? 0 : verdict === 'UNVERIFIED' ? 2 : 1;
+  } catch (e) {
+    const formatted = formatValidationError(e);
+    if (values.json) {
+      console.log(JSON.stringify({ schemaVersion: 1, verdict: 'FAIL', error: formatted }, null, 2));
+    } else {
+      console.error(`✖ 插件完备性验证失败 [${formatted.code}]：${formatted.message}`);
+      if (formatted.path) console.error(`  path: ${formatted.path}`);
+      if (formatted.fix) console.error(`  fix: ${formatted.fix}`);
+    }
+    process.exitCode = 1;
+  }
 } else if (command === 'serve' && args.length) {
   const key = process.env.PRISMGATE_CLIENT_KEY;
   let accounts;

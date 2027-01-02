@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "entry": "packages/core-contracts/src/index.ts",
+  "symbols": {
+    "BuiltinActionDef": {
+      "kind": "type",
+      "type": "BuiltinActionDef<I, O>"
+    },
+    "BuiltinBackendModule": {
+      "kind": "type",
+      "type": "BuiltinBackendModule"
+    },
+    "BuiltinMediaPreviewRequest": {
+      "kind": "type",
+      "type": "BuiltinMediaPreviewRequest"
+    },
+    "BuiltinModuleContext": {
+      "kind": "type",
+      "type": "BuiltinModuleContext"
+    },
+    "BuiltinModuleManifest": {
+      "kind": "type",
+      "type": "BuiltinModuleManifest"
+    },
+    "BuiltinReadonlyRoute": {
+      "kind": "type",
+      "type": "BuiltinReadonlyRoute"
+    },
+    "BuiltinStateChange": {
+      "kind": "type",
+      "type": "BuiltinStateChange"
+    },
+    "BuiltinStateChangeReason": {
+      "kind": "type",
+      "type": "BuiltinStateChangeReason"
+    },
+    "BuiltinViewContext": {
+      "kind": "type",
+      "type": "BuiltinViewContext"
+    },
+    "BuiltinViewMetadata": {
+      "kind": "type",
+      "type": "BuiltinViewMetadata"
+    },
+    "BuiltinWorkbenchSnapshot": {
+      "kind": "type",
+      "type": "BuiltinWorkbenchSnapshot"
+    },
+    "CoreConfig": {
+      "kind": "type",
+      "type": "CoreConfig"
+    },
+    "CoreConfigField": {
+      "kind": "type",
+      "type": "CoreConfigField"
+    },
+    "CorePluginCategory": {
+      "kind": "type",
+      "type": "CorePluginCategory"
+    },
+    "CoreViewGroup": {
+      "kind": "type",
+      "type": "CoreViewGroup"
+    },
+    "ManagedKeyCapability": {
+      "kind": "type",
+      "type": "ManagedKeyCapability"
+    },
+    "RevealHandleCapability": {
+      "kind": "type",
+      "type": "RevealHandleCapability"
+    },
+    "RevealResourceEntry": {
+      "kind": "type",
+      "type": "RevealResourceEntry"
+    },
+    "RevealResourceKind": {
+      "kind": "type",
+      "type": "RevealResourceKind"
+    }
+  }
+}

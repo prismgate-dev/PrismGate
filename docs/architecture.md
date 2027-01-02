@@ -22,14 +22,15 @@ flowchart TB
 
 | 路径 | 职责 |
 | --- | --- |
-| `packages/gateway/` | 纯 Node 网关：路由、执行、调度、插件宿主、存储、更新 |
-| `desktop/` | Electron 主进程、托盘、preload、React 界面、MCP 入口 |
-| `packages/plugin-sdk/` | 插件协议、校验、脚手架和测试辅助 |
-| `packages/ui/` | 主题和基础 React 组件 |
-| `plugins/core-*` | 9 个内置核心模块的展示清单 |
-| `scripts/` | 清单生成、官方插件拉取、源码打包、插件开发辅助 |
+| `packages/gateway/` | 纯 Node 网关：路由、执行、调度、插件宿主、内置模块运行时（`builtin/`）、存储、更新 |
+| `packages/core-contracts/` | 私有内置模块 ABI、受控能力接口与构建期单一注册表（不导出到公开 SDK） |
+| `desktop/` | Electron 主进程、托盘、preload、React 界面、`<BuiltinViewHost>`、MCP 兼容入口 |
+| `packages/plugin-sdk/` | 外部产品插件公开协议（`protocolVersion: 1`）、校验、脚手架和测试辅助 |
+| `packages/ui/` | 主题和基础 React 组件（含共享 `MarkdownView` / `MediaPreview`） |
+| `plugins/core-*` | 9 个内置核心模块清单；其中 `core-mcp` 独立持有后端（`backend/`）与界面控制器（`ui/`），`core-playground` 持有独立演练页 |
+| `scripts/` | 清单生成、内置模块注册表校验（`builtin-registry.mjs`）、四层架构完备性验证器（`verify-architecture.mjs` + `architecture/`）、官方插件拉取、源码打包、插件开发辅助 |
 
-网关模块：`service.ts` 生命周期与 RPC；`routes.ts` 对外 HTTP；`executor.ts` 任务与子密钥；`account-scheduler.ts`、`entitlements.ts`、`health.ts` 调度；`plugin-host.ts`、`plugin-registry.ts` 插件加载；`code-install.ts`、`packages.ts` 安装与市场；`core-plugins.ts`、`event-bus.ts` 内置模块与事件；`task-checkpoint.ts` 检查点；`storage-manager.ts` 存储治理；`app-updater.ts`、`registry-client.ts` 更新与签名索引；`redaction.ts` 脱敏；`media-preview.ts` 受控预览；`dev-plugins.ts` 开发挂载；`changelog.ts` 变更日志截取；`analytics.ts`、`archive.ts` 统计与旧库只读。
+网关模块：`service.ts` 生命周期与 RPC（含 `builtin.invoke` 与 `resolveRevealResource`）；`builtin/runtime.ts` 与 `builtin/registry.ts` 可信内置扩展装配、动作路由、写队列、受控句柄与只读路由收集；`routes.ts` 对外 HTTP；`executor.ts` 任务与子密钥；`account-scheduler.ts`、`entitlements.ts`、`health.ts` 调度；`plugin-host.ts`、`plugin-registry.ts` 外部插件加载；`code-install.ts`、`packages.ts` 安装与市场；`core-plugins.ts`、`event-bus.ts` 内置模块内核与事件；`task-checkpoint.ts` 检查点；`storage-manager.ts` 存储治理；`app-updater.ts`、`registry-client.ts` 更新与签名索引；`redaction.ts` 脱敏；`media-preview.ts` 受控预览；`dev-plugins.ts` 开发挂载；`changelog.ts` 变更日志截取；`analytics.ts`、`archive.ts` 统计与旧库只读。
 
 ## 进程模型
 
@@ -131,9 +132,11 @@ flowchart TB
 
 中间件在独立进程中执行，默认超时 1.5 秒，上限 5 秒。失败后该中间件暂停 30 秒。补丁不能改写模型、账号、报价和幂等键等受保护字段。
 
-## 命令面板与视图注册
+## 命令面板、内置模块与视图注册
 
-核心页面由 `desktop/src/workbench/kernel.ts` 的视图表登记：概览、插件、路由策略、任务与作品、用量统计、API 接入、设置、演练场、MCP 服务。插件页和设置页始终可用。
+9 个内置核心模块的元数据、工作区预设、导航顺序、图标与命令由 `plugins/core-*/plugin.json` 经 `scripts/builtin-registry.mjs` 生成唯一事实源 `packages/core-contracts/src/registry.generated.ts`，前后端（`core-plugins.ts`、`kernel.ts`、`commandRegistry.ts`、`PluginsPage.tsx`）统一消费，不再手写多份注册表。插件页和设置页始终可用；前端区分目录未加载与模块缺失，缺失模块不再被误判为启用。
+
+高变化的内置扩展（`core-mcp` 与 `core-playground`）采用独立后端/UI 控制器：后端通过 `createBuiltinRuntime` 接入通用 `builtin.invoke`、统一启停/配置/预设生命周期回调、只读回环路由（如 `/api/v1-gateway/mcp-policy`，停用时继续返回 `enabled: false`）及受控 `revealManagedResource` 句柄；前端通过 `desktop/src/workbench/BuiltinViewHost.tsx` 渲染，仅依赖 `@prismgate/ui` 与 `@prismgate/core-contracts`，宿主 `desktop/src/index.tsx` 不再静态导入任何 `plugins/core-*` 页面。
 
 内置模块启用后注册对应标签和「打开某页」命令。命令面板合并宿主命令、核心命令和已启用插件的 `contributes.commands`。快捷键是 `Ctrl+K` 或 `⌘K`。
 

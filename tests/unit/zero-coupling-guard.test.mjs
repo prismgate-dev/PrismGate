@@ -4,7 +4,7 @@ import { join, relative, resolve } from 'node:path';
 import test from 'node:test';
 
 const root = resolve(import.meta.dirname, '../..');
-const roots = ['desktop/src', 'packages/gateway/src', 'packages/plugin-sdk', 'packages/ui/src', 'scripts'];
+const roots = ['desktop/src', 'packages/gateway/src', 'packages/core-contracts/src', 'packages/plugin-sdk', 'packages/ui/src', 'scripts'];
 const pluginIds = [
   'autodl', 'colab', 'muse', 'grok', 'flow', 'flowmusic', 'gemini', 'aistudio', 'vids', 'quota-radar', 'webhook-alerts',
   'grok-build', 'tokyo-night-studio',
