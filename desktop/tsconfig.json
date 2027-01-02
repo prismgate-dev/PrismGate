@@ -22,9 +22,11 @@
       "tar": ["./node_modules/tar/dist/esm/index.d.ts"],
       "tar/*": ["./node_modules/tar/*"],
       "@prismgate/gateway/*": ["../packages/gateway/src/*"],
+      "@prismgate/core-contracts": ["../packages/core-contracts/src/index.ts"],
+      "@prismgate/core-contracts/*": ["../packages/core-contracts/src/*"],
       "@prismgate/ui": ["../packages/ui/src/index.ts"],
       "@prismgate/ui/*": ["../packages/ui/src/*"]
     }
   },
-  "include": ["src", "../packages/gateway/src", "../packages/ui/src", "../plugins/core-*"]
+  "include": ["src", "../packages/gateway/src", "../packages/core-contracts/src", "../packages/ui/src", "../plugins/core-*"]
 }

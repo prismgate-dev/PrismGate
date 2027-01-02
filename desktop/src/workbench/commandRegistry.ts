@@ -1,3 +1,4 @@
+import { BUILTIN_VIEW_ENTRIES } from '@prismgate/core-contracts/registry.generated.js';
 import { canonicalizePageKey, resolveIndexByPageKey } from './kernel.js';
 
 export type CommandSource = 'host' | 'plugin';
@@ -389,16 +390,19 @@ type HostCommandDef = {
   run: (actions: CommandHostActions) => void | Promise<void>;
 };
 
+const BUILTIN_NAV_COMMAND_DEFS: HostCommandDef[] = BUILTIN_VIEW_ENTRIES.map((entry) => ({
+  id: entry.commandId,
+  title: entry.title,
+  category: entry.group === 'workspace' ? '工作区' : '管理',
+  keywords: [...(entry.keywords || [])],
+  pageKey: entry.pageKey,
+  navTarget: true,
+  run: (actions) =>
+    entry.pageKey === 'keys' ? actions.openAccessKeys() : actions.navigate(entry.pageKey),
+}));
+
 export const HOST_COMMAND_DEFS: readonly HostCommandDef[] = [
-  {
-    id: 'host.nav.overview',
-    title: '概览',
-    category: '工作区',
-    keywords: ['工作台概览', '跳转概览', '首页', 'overview', 'gl', 'tzgl', 'gailan'],
-    pageKey: 'overview',
-    navTarget: true,
-    run: (actions) => actions.navigate('overview'),
-  },
+  ...BUILTIN_NAV_COMMAND_DEFS,
   {
     id: 'host.nav.plugins',
     title: '插件管理',
@@ -407,60 +411,6 @@ export const HOST_COMMAND_DEFS: readonly HostCommandDef[] = [
     pageKey: 'plugins',
     navTarget: true,
     run: (actions) => actions.navigate('plugins'),
-  },
-  {
-    id: 'host.nav.playground',
-    title: '演练场',
-    category: '工作区',
-    keywords: ['演练', '调试', '多模态演练场', 'playground', 'ylc', 'yanlianchang'],
-    pageKey: 'playground',
-    navTarget: true,
-    run: (actions) => actions.navigate('playground'),
-  },
-  {
-    id: 'host.nav.routes',
-    title: '路由策略',
-    category: '工作区',
-    keywords: ['路由', 'routes', 'route', 'ly', 'lycl', 'luyou'],
-    pageKey: 'route',
-    navTarget: true,
-    run: (actions) => actions.navigate('route'),
-  },
-  {
-    id: 'host.nav.tasks',
-    title: '任务与作品',
-    category: '工作区',
-    keywords: ['任务', '作品', 'tasks', 'rw', 'renwu'],
-    pageKey: 'tasks',
-    navTarget: true,
-    run: (actions) => actions.navigate('tasks'),
-  },
-  {
-    id: 'host.nav.usage',
-    title: '用量统计',
-    category: '管理',
-    keywords: ['用量', '统计', '消费', '报表', 'usage', 'stats', 'yl', 'yltj', 'yongliang'],
-    pageKey: 'usage',
-    navTarget: true,
-    run: (actions) => actions.navigate('usage'),
-  },
-  {
-    id: 'host.keys',
-    title: 'API 接入',
-    category: '管理',
-    keywords: ['子密钥', '管理子密钥', '密钥', '接入', 'keys', 'access', 'glzmy', 'miyao'],
-    pageKey: 'keys',
-    navTarget: true,
-    run: (actions) => actions.openAccessKeys(),
-  },
-  {
-    id: 'host.nav.mcp',
-    title: 'MCP & Skills',
-    category: '管理',
-    keywords: ['mcp', 'skill', 'skills', '技能', 'agent', 'claude', 'codex', '协议', '服务', '工具'],
-    pageKey: 'mcp',
-    navTarget: true,
-    run: (actions) => actions.navigate('mcp'),
   },
   {
     id: 'host.nav.settings',

@@ -56,8 +56,8 @@ import { CommandPaletteModal } from './modals/CommandPaletteModal.js';
 import { AppUpdateModal, type AppUpdateInfo } from './modals/AppUpdateModal.js';
 import { CorePluginConfigModal } from './modals/CorePluginConfigModal.js';
 import { DeviceOAuthModal } from './modals/DeviceOAuthModal.js';
-import { usePlaygroundPageState, PlaygroundPage } from '../../plugins/core-playground/PlaygroundPage.js';
-import { type ClientTabKey, McpPage } from '../../plugins/core-mcp/McpPage.js';
+import { BuiltinViewHost } from './workbench/BuiltinViewHost.js';
+import { hasBuiltinView } from './workbench/builtin-views.js';
 import { defaultPromptForModel, type ModelTestInfo } from './modals/ModelTestModal.js';
 import {
   CORE_VIEW_REGISTRY,
@@ -596,9 +596,8 @@ function extractPanelSchema(payload: any): PanelSchema | null {
 }
 
 function App() {
-  const [clientTab, setClientTab] = useState<ClientTabKey>('claude');
+  const [builtinRevision, setBuiltinRevision] = useState(0);
   const [expandedQuotas, setExpandedQuotas] = useState<Record<string, boolean>>({});
-  const playgroundPageState = usePlaygroundPageState();
   const routesPageState = useRoutesPageState();
   const pluginModelsTabState = usePluginModelsTabState();
   const settingsPageState = useSettingsPageState();
@@ -627,7 +626,6 @@ function App() {
     [themeMode, setThemeMode] = useState<ThemeMode>(() => getStoredTheme()),
     [sidebarCollapsed, setSidebarCollapsed] = useState(false),
     [coreConfigPlugin, setCoreConfigPlugin] = useState<CorePluginItem | null>(null),
-    [mcpInfo, setMcpInfo] = useState<any>(null),
     [overviewStats, setOverviewStats] = useState<any>(null),
     [overviewQuotas, setOverviewQuotas] = useState<any[]>([]),
     [overviewQuotasLoading, setOverviewQuotasLoading] = useState(false),
@@ -1519,18 +1517,6 @@ function App() {
       void fetchOverviewQuotas(forceRefresh).then(() => {
         if (forceRefresh && live) showToast('全部账号额度已刷新');
       });
-    }
-    if (mode === 'mcp') {
-      api('mcpConfig')
-        .then((x) => {
-          if (live) setMcpInfo(x);
-        })
-        .catch((e) => {
-          if (live) E(e.message);
-        });
-      return () => {
-        live = false;
-      };
     }
     if (mode === 'settings') {
       Promise.all([
@@ -2501,134 +2487,6 @@ function App() {
             onRevoke={(id) => confirm('撤销此客户端授权', 'revoke', { id })}
           />
         );
-      case 'playground':
-        return (
-          <PlaygroundPage
-            viewState={playgroundPageState}
-            options={Array.isArray(options) ? options : []}
-            products={products}
-            installed={cat.installed || []}
-            online={online}
-            loading={loading}
-            onRunTest={({ product: prodId, model, prompt }) =>
-              api('testModel', { product: prodId, model, prompt })
-            }
-            onCopy={copyText}
-            onOpenUrl={(url) =>
-              work(async () => {
-                await api('openUrl', { url });
-              })
-            }
-            onBrowsePlugins={() => navigateToPageKey('plugins')}
-            fetchMediaPreview={(args) => api('fetchMediaPreview', args)}
-          />
-        );
-      case 'mcp':
-        return (
-          <McpPage
-            clientTab={clientTab}
-            setClientTab={setClientTab}
-            apiPort={typeof cat.apiPort === 'number' ? cat.apiPort : 0}
-            mcpInfo={mcpInfo}
-            loading={loading}
-            onRefresh={() =>
-              work(async () => {
-                const fresh = await api('mcpConfig');
-                setMcpInfo(fresh);
-                showToast('MCP & Skills 配置已刷新');
-              }, 'refresh-mcp')
-            }
-            onCopy={copyText}
-            onOpenConfig={() => {
-              const mcpCore = resolveCorePlugins(cat.corePlugins).find((item) => item.id === 'core.mcp');
-              if (mcpCore) setCoreConfigPlugin(mcpCore);
-            }}
-            onEnableMcp={() =>
-              work(async () => {
-                const res = await api('toggleCorePlugin', { id: 'core.mcp', enabled: true });
-                if (Array.isArray(res?.corePlugins)) {
-                  setCat((prev: any) => ({ ...prev, corePlugins: res.corePlugins }));
-                }
-                const fresh = await api('mcpConfig');
-                setMcpInfo(fresh);
-                showToast('已启用 MCP & Skills 服务');
-              }, 'enable-mcp')
-            }
-            onLinkSkill={(targetId) =>
-              work(async () => {
-                const res = await api('linkAgentSkill', { targetId });
-                if (res?.skill) {
-                  setMcpInfo((prev: any) => (prev ? { ...prev, skill: res.skill } : prev));
-                }
-                const extra = res?.backupDir ? '（原目录已备份）' : '';
-                showToast(`已将 Skill 符号链接到 ${res?.label || targetId}${extra}`);
-              }, `link-skill-${targetId}`)
-            }
-            onUnlinkSkill={(targetId) =>
-              work(async () => {
-                const res = await api('unlinkAgentSkill', { targetId });
-                if (res?.skill) {
-                  setMcpInfo((prev: any) => (prev ? { ...prev, skill: res.skill } : prev));
-                }
-                showToast(`已取消 ${res?.label || targetId} 的 Skill 链接`);
-              }, `unlink-skill-${targetId}`)
-            }
-            onLinkAllDetectedSkills={() =>
-              work(async () => {
-                const res = await api('linkAllDetectedSkills');
-                if (res?.skill) {
-                  setMcpInfo((prev: any) => (prev ? { ...prev, skill: res.skill } : prev));
-                }
-                const count = Array.isArray(res?.linked) ? res.linked.length : 0;
-                showToast(`已为 ${count} 个已检测 Agent 链接 PrismGate Skill`);
-              }, 'link-all-skills')
-            }
-            onSyncAllDetectedMcp={() =>
-              work(async () => {
-                const res = await api('syncAllDetectedMcp');
-                if (res?.skill) {
-                  setMcpInfo((prev: any) => (prev ? { ...prev, skill: res.skill } : prev));
-                }
-                const count = Array.isArray(res?.synced) ? res.synced.length : 0;
-                const conflicts = Array.isArray(res?.conflicts) ? res.conflicts.length : 0;
-                const extra = conflicts > 0 ? `（跳过 ${conflicts} 个手动配置）` : '';
-                showToast(`已为 ${count} 个已检测 Agent 同步 PrismGate MCP${extra}`);
-              }, 'sync-all-mcp')
-            }
-            onSyncMcp={(targetId) =>
-              work(async () => {
-                const res = await api('syncAgentMcp', { targetId });
-                if (res?.skill) {
-                  setMcpInfo((prev: any) => (prev ? { ...prev, skill: res.skill } : prev));
-                }
-                showToast(`已将 PrismGate MCP 同步到 ${res?.label || targetId}`);
-              }, `sync-mcp-${targetId}`)
-            }
-            onRemoveMcp={(targetId) =>
-              work(async () => {
-                const res = await api('removeAgentMcp', { targetId });
-                if (res?.skill) {
-                  setMcpInfo((prev: any) => (prev ? { ...prev, skill: res.skill } : prev));
-                }
-                showToast(`已从 ${res?.label || targetId} 移除 PrismGate MCP`);
-              }, `remove-mcp-${targetId}`)
-            }
-            onRotateAgentKey={() =>
-              work(async () => {
-                const res = await api('rotateAgentKey');
-                if (res?.skill) {
-                  setMcpInfo((prev: any) => (prev ? { ...prev, skill: res.skill } : prev));
-                }
-                showToast('已重新生成本机专用子密钥并更新托管库');
-              }, 'rotate-agent-key')
-            }
-            onOpenSkillFolder={(dir) =>
-              work(async () => {
-                await api('openSkillFolder', { dir });
-              }, 'open-skill-folder')
-            }
-          />
-        );
       case 'settings':
         return (
           <SettingsPage
@@ -2773,6 +2631,51 @@ function App() {
             }}
           />
         );
+      default:
+        if (hasBuiltinView(mode)) {
+          return (
+            <BuiltinViewHost
+              pageKey={mode}
+              apiPort={typeof cat.apiPort === 'number' ? cat.apiPort : 0}
+              loading={loading}
+              enabled={workbench.isPageEnabled(mode)}
+              revision={builtinRevision}
+              workbench={{
+                online,
+                options: Array.isArray(options) ? options : [],
+                products,
+                installed: cat.installed || [],
+              }}
+              api={api}
+              notify={showToast}
+              reportError={E}
+              copyText={copyText}
+              openConfig={(moduleId) => {
+                const item = resolveCorePlugins(cat.corePlugins).find((p) => p.id === moduleId);
+                if (item) setCoreConfigPlugin(item);
+              }}
+              enableModule={async (moduleId) => {
+                const res = await api('toggleCorePlugin', { id: moduleId, enabled: true });
+                if (Array.isArray(res?.corePlugins)) {
+                  setCat((prev: any) => ({ ...prev, corePlugins: res.corePlugins }));
+                }
+                setBuiltinRevision((n) => n + 1);
+              }}
+              navigate={navigateToPageKey}
+              onApiPortChange={(port) => {
+                setCat((prev: any) => (prev ? { ...prev, apiPort: port } : prev));
+              }}
+              runBusy={async (fn, key) => {
+                let result: any;
+                await work(async () => {
+                  result = await fn();
+                }, key);
+                return result;
+              }}
+            />
+          );
+        }
+        return null;
     }
   }
   const effectsVisible = Boolean(activeThemeEffects?.enabled && activeThemeEffects.preset);
@@ -2782,7 +2685,6 @@ function App() {
     usage: [usageArchive, days].join(':'),
     settings: settingsPageState.section,
     keys: accessPageState.tab,
-    mcp: clientTab,
   };
   const scrollView = activePanel ? 'panel:' + activePanel.id
     : details ? 'detail:' + product + ':' + (nonProviderExt ? extensionTab : tab)
@@ -3365,10 +3267,7 @@ function App() {
             if (Array.isArray(res?.corePlugins)) {
               setCat((prev: any) => ({ ...prev, corePlugins: res.corePlugins }));
             }
-            if (id === 'core.mcp') {
-              const freshMcp = await api('mcpConfig').catch(() => null);
-              if (freshMcp) setMcpInfo(freshMcp);
-            }
+            setBuiltinRevision((n) => n + 1);
             setCoreConfigPlugin(null);
             showToast('内置插件配置已保存');
           }, 'save-core-config-' + id)

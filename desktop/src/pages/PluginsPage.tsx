@@ -1,6 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Badge, Button, Empty, Icon, SearchBox, Select, Switch, Tabs, Tag, Toolbar } from '../components.js';
 import {
+  BUILTIN_ICON_GLYPHS,
+  BUILTIN_ICON_PATHS,
+} from '@prismgate/core-contracts/registry.generated.js';
+import {
   CORE_PLUGIN_CATEGORY_LABELS,
   resolveCorePlugins,
   resolveWorkbenchState,
@@ -1194,26 +1198,17 @@ export function PluginsPage({
   };
 
   const renderCoreIcon = (item: CorePluginItem) => {
-    const iconIndex: Record<string, number> = {
-      'core.overview': 16,
-      'core.routes': 21,
-      'core.tasks': 2,
-      'core.analytics': 14,
-      'core.access': 15,
-      'core.storage': 3,
-      'core.playground': 20,
-      'core.mcp': 22,
-    };
-    if (item.id === 'core.backup') {
+    const customPath = BUILTIN_ICON_PATHS[item.id];
+    if (customPath) {
       return (
         <span className="logo-box text-soft">
-          <Icon size={17} path="M21 8v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8M3 4h18v4H3zM10 12h4" />
+          <Icon size={17} path={customPath} />
         </span>
       );
     }
     return (
       <span className="logo-box text-soft">
-        <Icon i={iconIndex[item.id] ?? 0} size={17} />
+        <Icon i={BUILTIN_ICON_GLYPHS[item.id] ?? 0} size={17} />
       </span>
     );
   };

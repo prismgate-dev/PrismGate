@@ -88,11 +88,12 @@ export type SwitchProps = {
   disabled?: boolean;
   size?: 'sm' | 'md';
   id?: string;
+  title?: string;
   className?: string;
   'aria-label'?: string;
 };
 
-export function Switch({ checked, onChange, disabled, size = 'sm', id, className, 'aria-label': ariaLabel }: SwitchProps) {
+export function Switch({ checked, onChange, disabled, size = 'sm', id, title, className, 'aria-label': ariaLabel }: SwitchProps) {
   const md = size === 'md';
   return (
     <button
@@ -101,6 +102,7 @@ export function Switch({ checked, onChange, disabled, size = 'sm', id, className
       role="switch"
       aria-checked={checked}
       aria-label={ariaLabel}
+      title={title}
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(

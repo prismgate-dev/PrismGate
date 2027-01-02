@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { Badge, Button, EmptyState, Notice, Panel, Tag } from '../../desktop/src/components.js';
+import { Badge, Button, EmptyState, Notice, Panel, Switch, Tag } from '@prismgate/ui';
 import { AGENT_ICON_DATA_URIS } from './agentIcons.js';
 
-export type SkillLinkStatus = 'linked' | 'copied' | 'drifted' | 'unlinked' | 'unsupported';
+export type SkillLinkStatus = 'linked' | 'copied' | 'outdated' | 'drifted' | 'unlinked' | 'unsupported';
 export type McpSyncStatus = 'synced' | 'outdated' | 'unconfigured' | 'conflict' | 'unsupported';
 
 export type AgentIntegrationInfo = {
@@ -13,10 +13,14 @@ export type AgentIntegrationInfo = {
   skill: {
     supported: boolean;
     status: SkillLinkStatus;
+    deliveryMode?: 'symlink' | 'copy';
+    copyOnly?: boolean;
+    copyReason?: string | null;
     skillsDir: string | null;
     installDir: string | null;
     linkTarget: string | null;
     installedVersion: string | null;
+    revealToken?: string | null;
   };
   mcp: {
     supported: boolean;
@@ -39,6 +43,7 @@ export type SkillBundleInfo = {
     skillFilePath: string;
     scriptFilePath: string;
     mcpManifestPath: string;
+    revealToken?: string | null;
   };
   skillMarkdown: string;
   scriptSource: string;
@@ -64,6 +69,7 @@ export type McpPageProps = {
     nodePath?: string;
     config?: Record<string, any>;
     tools?: Array<{ name: string; title?: string; description?: string; category?: string }>;
+    toolCatalog?: Array<{ name: string; title?: string; description?: string; category?: string }>;
     skill?: SkillBundleInfo;
   } | null;
   loading: boolean;
@@ -90,11 +96,14 @@ type GroupedAgentEntry = {
   primary: AgentIntegrationInfo;
   members: AgentIntegrationInfo[];
   detected: boolean;
-  path: string;
+  supported: boolean;
+  path: string | null;
 };
 
 function normalizePathKey(p: string): string {
-  return p.trim().replace(/[\\/]+$/, '').toLowerCase();
+  const unified = p.trim().replace(/\\/g, '/').replace(/\/+$/, '');
+  const isWinPath = /^[a-z]:\//i.test(unified) || p.includes('\\');
+  return isWinPath ? unified.toLowerCase() : unified;
 }
 
 function groupAgentsByPath(
@@ -105,22 +114,47 @@ function groupAgentsByPath(
   const order: string[] = [];
 
   for (const agent of agents) {
+    const supported = mode === 'skill' ? agent.skill.supported : agent.mcp.supported;
     const rawPath = mode === 'skill'
       ? agent.skill.supported ? agent.skill.installDir : null
       : agent.mcp.supported ? agent.mcp.configPath : null;
-    if (!rawPath) continue;
 
-    const key = normalizePathKey(rawPath);
+    if (!supported || !rawPath) {
+      const key = `unsupported:${agent.id}`;
+      if (!map.has(key)) {
+        map.set(key, {
+          key,
+          primary: agent,
+          members: [agent],
+          detected: agent.detected,
+          supported: false,
+          path: null,
+        });
+        order.push(key);
+      }
+      continue;
+    }
+
+    const key = mode === 'mcp'
+      ? `${normalizePathKey(rawPath)}::${agent.mcp.format || ''}`
+      : normalizePathKey(rawPath);
     const existing = map.get(key);
     if (existing) {
       existing.members.push(agent);
       if (agent.detected) existing.detected = true;
+      // 优先选择 copyOnly 或已检测成员作为 primary，防止共用目录误按 symlink 处理
+      const promoteForCopyOnly = mode === 'skill' && agent.skill.copyOnly && !existing.primary.skill.copyOnly;
+      const promoteForDetected = agent.detected && !existing.primary.detected && !existing.primary.skill.copyOnly;
+      if (promoteForCopyOnly || promoteForDetected) {
+        existing.primary = agent;
+      }
     } else {
       map.set(key, {
         key,
         primary: agent,
         members: [agent],
         detected: agent.detected,
+        supported: true,
         path: rawPath,
       });
       order.push(key);
@@ -129,7 +163,11 @@ function groupAgentsByPath(
 
   return order
     .map((k) => map.get(k)!)
-    .sort((a, b) => Number(b.detected) - Number(a.detected));
+    .sort((a, b) => {
+      if (a.detected !== b.detected) return Number(b.detected) - Number(a.detected);
+      if (a.supported !== b.supported) return Number(b.supported) - Number(a.supported);
+      return 0;
+    });
 }
 
 type SkillTreeNode =
@@ -251,31 +289,30 @@ function ToggleSwitch({
   onToggle: () => void;
 }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
+    <Switch
+      checked={checked}
+      disabled={disabled}
+      size="md"
       aria-label={label}
       title={title}
-      disabled={disabled}
-      onClick={onToggle}
-      className={
-        'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-150 focus:outline-none ' +
-        (disabled
-          ? 'cursor-not-allowed opacity-45 border-edge bg-raised'
-          : checked
-            ? 'cursor-pointer border-accent/60 bg-accent'
-            : 'cursor-pointer border-edge-strong bg-raised hover:border-accent/40')
-      }
-    >
-      <span
-        className={
-          'inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-150 ' +
-          (checked ? 'translate-x-5' : 'translate-x-1')
-        }
-      />
-    </button>
+      onChange={() => onToggle()}
+    />
   );
+}
+
+function isSkillInstalled(skill: AgentIntegrationInfo['skill']): boolean {
+  if (skill.copyOnly) {
+    return skill.status === 'copied' || skill.status === 'outdated';
+  }
+  return skill.status === 'linked';
+}
+
+function needsSkillAction(skill: AgentIntegrationInfo['skill']): boolean {
+  if (!skill.supported) return false;
+  if (skill.copyOnly) {
+    return skill.status !== 'copied';
+  }
+  return skill.status !== 'linked';
 }
 
 export function McpPage({
@@ -310,7 +347,11 @@ export function McpPage({
   const baseUrl = portReady ? `http://127.0.0.1:${resolvedPort}` : '';
   const nodePath = mcpInfo?.nodePath || 'node';
   const entryPath = mcpInfo?.entryPath || '<prismgate-mcp-entry.mjs>';
-  const tools = Array.isArray(mcpInfo?.tools) ? mcpInfo.tools : [];
+  const tools = Array.isArray(mcpInfo?.toolCatalog)
+    ? mcpInfo.toolCatalog
+    : Array.isArray(mcpInfo?.tools)
+      ? mcpInfo.tools
+      : [];
 
   const skillGroups = useMemo(() => groupAgentsByPath(agents, 'skill'), [agents]);
   const mcpGroups = useMemo(() => groupAgentsByPath(agents, 'mcp'), [agents]);
@@ -321,25 +362,26 @@ export function McpPage({
     [activeGroups],
   );
   const linkedSkillCount = useMemo(
-    () => skillGroups.filter((g) => g.primary.skill.status === 'linked').length,
+    () => skillGroups.filter((g) => g.supported && isSkillInstalled(g.primary.skill)).length,
     [skillGroups],
   );
   const syncedMcpCount = useMemo(
     () =>
       mcpGroups.filter(
-        (g) => g.primary.mcp.status === 'synced' || g.primary.mcp.status === 'outdated',
+        (g) => g.supported && (g.primary.mcp.status === 'synced' || g.primary.mcp.status === 'outdated'),
       ).length,
     [mcpGroups],
   );
   const detectedLinkableCount = useMemo(
     () =>
-      skillGroups.filter((g) => g.detected && g.primary.skill.status !== 'linked').length,
+      skillGroups.filter((g) => g.supported && g.detected && needsSkillAction(g.primary.skill)).length,
     [skillGroups],
   );
   const detectedSyncableMcpCount = useMemo(
     () =>
       mcpGroups.filter(
         (g) =>
+          g.supported &&
           g.detected &&
           g.primary.mcp.status !== 'synced' &&
           g.primary.mcp.status !== 'conflict',
@@ -461,7 +503,7 @@ export function McpPage({
             )}
           </div>
           <p className="m-0 text-xs text-soft">
-            拨开开关即可将 PrismGate 接入常用 AI Agent：Skill 以符号链接同步、MCP 自动写入配置，专用子密钥已自动就绪。
+            拨开开关即可将 PrismGate 接入常用 AI Agent：Skill 按各 Agent 兼容方式自动分发（符号链接或副本）、MCP 按对应格式自动写入，专用子密钥已自动就绪。
           </p>
         </div>
 
@@ -472,7 +514,11 @@ export function McpPage({
             </Button>
           )}
           {skill?.library?.root && onOpenSkillFolder && (
-            <Button size="sm" variant="ghost" onClick={() => onOpenSkillFolder(skill.library!.root)}>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => onOpenSkillFolder(skill.library!.revealToken || skill.library!.root)}
+            >
               打开托管库
             </Button>
           )}
@@ -516,7 +562,7 @@ export function McpPage({
                       : 'text-soft hover:text-ink border border-transparent')
                   }
                 >
-                  <span>Skills（符号链接）</span>
+                  <span>Skills（链接 / 副本）</span>
                   {linkedSkillCount > 0 && (
                     <span className="px-1.5 py-0.2 rounded-full bg-accent/20 text-[10px] font-mono">
                       {linkedSkillCount}
@@ -598,8 +644,8 @@ export function McpPage({
 
                 <span className="text-[11.5px] text-muted">
                   {modeTab === 'skill'
-                    ? '共用同一 Skill 目录的 Agent 已自动合并，一处链接同步生效'
-                    : '共用同一 MCP 配置文件的 Agent 已自动合并，增量写入不覆盖原有配置'}
+                    ? '不支持符号链接的 Agent（如 Antigravity、Claude Desktop、TRAE CN、OpenMausBot）将自动使用副本写入'
+                    : '按各 Agent 最新配置格式增量写入，不覆盖原有配置；不支持自动写入的 Agent 见下方手动片段'}
                 </span>
               </div>
 
@@ -643,9 +689,48 @@ export function McpPage({
                   const combinedLabel = group.members.map((m) => m.label).join(' · ');
 
                   if (modeTab === 'skill') {
-                    const checked = agent.skill.status === 'linked';
-                    const needsRepair =
-                      agent.skill.status === 'copied' || agent.skill.status === 'drifted';
+                    const copyOnly = Boolean(agent.skill.copyOnly);
+                    if (!group.supported || !group.path) {
+                      return (
+                        <div
+                          key={group.key}
+                          className="px-4 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 opacity-80"
+                        >
+                          <div className="min-w-0 flex-1 flex items-center gap-2.5">
+                            <div className="flex items-center -space-x-1.5 shrink-0">
+                              {group.members.map((m) => (
+                                <span key={m.id} title={m.label}>
+                                  <AgentLogo id={m.id} label={m.label} />
+                                </span>
+                              ))}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-sm font-medium text-ink">{combinedLabel}</span>
+                                {group.detected && (
+                                  <span
+                                    className="inline-block size-1.5 rounded-full bg-emerald-400"
+                                    title="已自动发现本机安装目录"
+                                  />
+                                )}
+                                <Tag>{copyOnly ? '只能用副本' : '未就绪'}</Tag>
+                                <Badge value="需先初始化" tone="neutral" />
+                              </div>
+                              <p className="m-0 mt-0.5 text-[11px] text-soft">
+                                {agent.skill.copyReason || '暂未检测到可用的本地 Skill 目录'}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    }
+                    const checked = isSkillInstalled(agent.skill);
+                    const copyOutdated = copyOnly && agent.skill.status === 'outdated';
+                    const copyWrongLink = copyOnly && agent.skill.status === 'drifted' && Boolean(agent.skill.linkTarget);
+                    const copyConflict = copyOnly && agent.skill.status === 'drifted' && !agent.skill.linkTarget;
+                    const needsToLink =
+                      !copyOnly && (agent.skill.status === 'copied' || agent.skill.status === 'outdated');
+                    const linkDrifted = !copyOnly && agent.skill.status === 'drifted';
                     return (
                       <div
                         key={group.key}
@@ -669,8 +754,18 @@ export function McpPage({
                                 />
                               )}
                               {isShared && <Tag>共用目录</Tag>}
-                              {needsRepair && <Badge value="副本可转链接" tone="warn" />}
+                              <Tag>{copyOnly ? '只能用副本' : '符号链接'}</Tag>
+                              {copyOutdated && <Badge value="副本有更新" tone="warn" />}
+                              {copyWrongLink && <Badge value="链接需转副本" tone="warn" />}
+                              {copyConflict && <Badge value="路径冲突" tone="danger" />}
+                              {needsToLink && <Badge value="副本可转链接" tone="warn" />}
+                              {linkDrifted && <Badge value="链接待修复" tone="warn" />}
                             </div>
+                            {copyOnly && agent.skill.copyReason && (
+                              <p className="m-0 mt-0.5 text-[11px] text-soft">
+                                {agent.skill.copyReason}
+                              </p>
+                            )}
                             <p
                               className="m-0 mt-0.5 font-mono text-[11px] text-muted truncate"
                               title={group.path}
@@ -681,11 +776,23 @@ export function McpPage({
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
+                          {copyOutdated && onLinkSkill && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              disabled={loading || !portReady}
+                              onClick={() => onLinkSkill(agent.id)}
+                            >
+                              更新副本
+                            </Button>
+                          )}
                           {checked && onOpenSkillFolder && (
                             <Button
                               size="sm"
                               variant="ghost"
-                              onClick={() => onOpenSkillFolder(group.path)}
+                              onClick={() =>
+                                onOpenSkillFolder(group.primary.skill.revealToken || group.path!)
+                              }
                             >
                               打开目录
                             </Button>
@@ -693,13 +800,21 @@ export function McpPage({
                           <ToggleSwitch
                             checked={checked}
                             disabled={loading || (!checked && !portReady)}
-                            label={`${combinedLabel} Skill 符号链接`}
+                            label={`${combinedLabel} Skill ${copyOnly ? '副本' : '符号链接'}`}
                             title={
-                              checked
-                                ? '点击取消 Skill 符号链接'
-                                : needsRepair
-                                  ? '点击切换为指向托管库的符号链接'
-                                  : '点击创建 Skill 符号链接'
+                              copyOnly
+                                ? checked
+                                  ? '点击移除 Skill 副本'
+                                  : copyWrongLink
+                                    ? '点击将旧符号链接替换为副本'
+                                    : '点击写入 Skill 副本'
+                                : checked
+                                  ? '点击取消 Skill 符号链接'
+                                  : needsToLink
+                                    ? '点击切换为指向托管库的符号链接'
+                                    : linkDrifted
+                                      ? '点击修复 Skill 符号链接'
+                                      : '点击创建 Skill 符号链接'
                             }
                             onToggle={() => {
                               if (checked) onUnlinkSkill?.(agent.id);
@@ -712,6 +827,39 @@ export function McpPage({
                   }
 
                   // MCP 模式行
+                  if (!group.supported || !group.path) {
+                    return (
+                      <div
+                        key={group.key}
+                        className="px-4 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 opacity-80"
+                      >
+                        <div className="min-w-0 flex-1 flex items-center gap-2.5">
+                          <div className="flex items-center -space-x-1.5 shrink-0">
+                            {group.members.map((m) => (
+                              <span key={m.id} title={m.label}>
+                                <AgentLogo id={m.id} label={m.label} />
+                              </span>
+                            ))}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-sm font-medium text-ink">{combinedLabel}</span>
+                              {group.detected && (
+                                <span
+                                  className="inline-block size-1.5 rounded-full bg-emerald-400"
+                                  title="已自动发现本机安装目录"
+                                />
+                              )}
+                              <Badge value="不支持自动写入" tone="neutral" />
+                            </div>
+                            <p className="m-0 mt-0.5 text-[11px] text-soft">
+                              {agent.mcp.note || '没有可自动写入的 MCP 配置文件'}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  }
                   const checked =
                     agent.mcp.status === 'synced' || agent.mcp.status === 'outdated';
                   const needsUpdate = agent.mcp.status === 'outdated';
@@ -748,6 +896,11 @@ export function McpPage({
                           >
                             {group.path}
                           </p>
+                          {agent.mcp.note && agent.mcp.note.includes('信任') && (
+                            <p className="m-0 mt-0.5 text-[11px] text-amber-400/90">
+                              {agent.mcp.note}
+                            </p>
+                          )}
                         </div>
                       </div>
 
@@ -765,7 +918,7 @@ export function McpPage({
                         <Button
                           size="sm"
                           variant="ghost"
-                          onClick={() => onCopy(group.path, '配置文件路径已复制')}
+                          onClick={() => onCopy(group.path!, '配置文件路径已复制')}
                         >
                           复制路径
                         </Button>

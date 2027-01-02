@@ -8,7 +8,7 @@ import { requestDigest, type executor } from './executor.js';
 import { type HealthTracker, parseRetryAfterMs } from './health.js';
 import { AccountScheduler, verificationRequired } from './account-scheduler.js';
 import { evaluateEntitlement, formatUnavailableReason, rankAccounts, tierName, type AccountOption, type CatalogModel } from './entitlements.js';
-import { resolveMcpPolicy } from './core-plugins.js';
+import type { BuiltinReadonlyRoute } from '@prismgate/core-contracts';
 
 // 网关子密钥与桌面短时预览分别鉴权，仅共享已授权文件的响应实现。
 export async function sendAsset(req: FastifyRequest, reply: FastifyReply, file: string, mime: string) {
@@ -226,7 +226,8 @@ type Group = { name: string; policy: 'priority' | 'manual' | 'session'; targets:
 const UNAVAILABLE_TARGET_REASON = '插件已卸载或未启用，重装后自动恢复';
 type Run = ReturnType<typeof executor>;
 export function router(run: Run, read: (id: string) => any, save: (id: string, v: any) => void, health?: HealthTracker, hosted?: (id: string) => boolean,
-  isRoutesPluginEnabled: () => boolean = () => true) {
+  isRoutesPluginEnabled: () => boolean = () => true,
+  getReadonlyRoutes: () => readonly BuiltinReadonlyRoute[] = () => []) {
   const routesDisabled = (model: unknown) =>
     typeof model === 'string' && model.startsWith('group/') && !isRoutesPluginEnabled();
   const disabledError = '路由策略内置插件已停用，请改用直连模型或重新开启路由策略';
@@ -435,6 +436,8 @@ export function router(run: Run, read: (id: string) => any, save: (id: string, v
   }
   function createApp() {
     const app = Fastify({ logger: false, bodyLimit: 32 * 1024 * 1024 });
+    const contributedRoutes = getReadonlyRoutes();
+    const contributedReadonlyPaths = new Set(contributedRoutes.map((route) => route.path));
     app.setErrorHandler((err: any, _req, reply) => {
       if (err.code === 'MANUAL_TARGET_UNAVAILABLE')
         return reply.code(err.statusCode).send({ code: err.code, error: redactText(err.message) });
@@ -460,7 +463,7 @@ export function router(run: Run, read: (id: string) => any, save: (id: string, v
         byKey ||
         (req.method === 'GET' &&
           (req.routeOptions.url === taskContract.quoteDiagnostics.path ||
-            req.routeOptions.url === '/api/v1-gateway/mcp-policy'));
+            contributedReadonlyPaths.has(req.routeOptions.url || '')));
       const identity = await run('verify', { token: auth.slice(7), readOnly });
       if (!identity) return reply.code(401).send({ error: '授权无效' });
       if (byKey && !expected) return reject(reply, 428, 'SCOPE_REQUIRED');
@@ -514,15 +517,12 @@ export function router(run: Run, read: (id: string) => any, save: (id: string, v
         policies: ['manual', 'priority', 'session'],
       };
     });
-    app.get('/api/v1-gateway/mcp-policy', async (_req: any, reply) => {
-      reply.header('Cache-Control', 'private, no-store');
-      const coreMap = typeof read === 'function' ? read('core-plugins') : null;
-      const mcpConfig = typeof read === 'function' ? read('core-plugin-config/core.mcp') : null;
-      return resolveMcpPolicy(
-        coreMap && typeof coreMap === 'object' && !Array.isArray(coreMap) ? coreMap : null,
-        mcpConfig,
-      );
-    });
+    for (const contributed of contributedRoutes) {
+      app.get(contributed.path, async (_req: any, reply) => {
+        reply.header('Cache-Control', 'private, no-store');
+        return contributed.handler();
+      });
+    }
     app.get('/api/v1-gateway/analytics', async (req: any, reply) => {
       const days = Number(req.query.days ?? 30);
       if (!Number.isInteger(days) || days < 1 || days > 365)

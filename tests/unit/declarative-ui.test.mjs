@@ -26,7 +26,17 @@ const bundle = await require('esbuild').build({
       export { McpPage } from '../../plugins/core-mcp/McpPage.tsx';
     `,
   },
-  write: false, platform: 'node', format: 'cjs', bundle: true, packages: 'external', jsx: 'automatic',
+  write: false,
+  platform: 'node',
+  format: 'cjs',
+  bundle: true,
+  external: ['react', 'react-dom', 'react/jsx-runtime', 'react/jsx-dev-runtime'],
+  alias: {
+    '@prismgate/ui': resolve(desktop, '../packages/ui/src/index.ts'),
+    '@prismgate/core-contracts': resolve(desktop, '../packages/core-contracts/src/index.ts'),
+    '@prismgate/core-contracts/registry.generated.js': resolve(desktop, '../packages/core-contracts/src/registry.generated.ts'),
+  },
+  jsx: 'automatic',
 });
 const mod = { exports: {} };
 new Function('require', 'module', bundle.outputFiles[0].text)(require, mod);
@@ -578,6 +588,30 @@ test('McpPage 传入 skill 数据时默认展示 Magpie 风格托管库与 Agent
           supported: true,
           status: 'unconfigured',
           configPath: '/home/demo/.claude.json',
+          format: 'mcpServers-stdio',
+          note: '合并写入',
+        },
+      },
+      {
+        id: 'antigravity',
+        label: 'Antigravity',
+        description: 'Antigravity',
+        detected: true,
+        skill: {
+          supported: true,
+          status: 'copied',
+          deliveryMode: 'copy',
+          copyOnly: true,
+          copyReason: '只能用副本：它不读链接进来的技能',
+          skillsDir: '/home/demo/.gemini/config/skills',
+          installDir: '/home/demo/.gemini/config/skills/prismgate',
+          linkTarget: null,
+          installedVersion: '1.1.0',
+        },
+        mcp: {
+          supported: true,
+          status: 'unconfigured',
+          configPath: '/home/demo/.gemini/config/mcp_config.json',
           format: 'mcpServers',
           note: '合并写入',
         },
@@ -610,11 +644,14 @@ test('McpPage 传入 skill 数据时默认展示 Magpie 风格托管库与 Agent
     onLinkCustomSkill() {},
   });
   assert.match(html, /MCP &amp; Skills/);
-  assert.match(html, /Skills（符号链接）/);
+  assert.match(html, /Skills（链接 \/ 副本）/);
   assert.match(html, /MCP（自动配置）/);
-  assert.match(html, /本机已发现 \(1\)/);
+  assert.match(html, /本机已发现 \(2\)/);
   assert.match(html, /Claude Code/);
+  assert.match(html, /Antigravity/);
+  assert.match(html, /只能用副本：它不读链接进来的技能/);
   assert.match(html, /role="switch"[^>]*aria-label="Claude Code Skill 符号链接"/);
+  assert.match(html, /role="switch"[^>]*aria-checked="true"[^>]*aria-label="Antigravity Skill 副本"/);
   assert.match(html, /本机专用子密钥/);
   assert.doesNotMatch(html, /高级选项、托管库与手动配置/);
 
