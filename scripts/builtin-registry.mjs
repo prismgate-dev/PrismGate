@@ -284,7 +284,7 @@ const manifests = loadCoreManifests();
 const rendered = renderGeneratedFile(manifests);
 
 if (process.argv.includes('--check')) {
-  const existing = existsSync(outputPath) ? readFileSync(outputPath, 'utf8') : '';
+  const existing = existsSync(outputPath) ? readFileSync(outputPath, 'utf8').replaceAll('\r\n', '\n') : '';
   if (existing !== rendered) {
     console.error('packages/core-contracts/src/registry.generated.ts is out of date. Run `node scripts/builtin-registry.mjs`.');
     process.exit(1);

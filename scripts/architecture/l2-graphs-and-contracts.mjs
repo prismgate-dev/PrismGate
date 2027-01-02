@@ -376,7 +376,7 @@ export function verifyDualContractSnapshots(root = ROOT_DIR, { update = false } 
       continue;
     }
 
-    const expected = JSON.parse(readFileSync(item.snapshotPath, 'utf8'));
+    const expected = JSON.parse(readFileSync(item.snapshotPath, 'utf8').replaceAll('\r\n', '\n'));
     if (JSON.stringify(actual) !== JSON.stringify(expected)) {
       const actualKeys = Object.keys(actual.symbols);
       const expectedKeys = Object.keys(expected.symbols);

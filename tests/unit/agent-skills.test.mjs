@@ -237,6 +237,7 @@ test('MCP 配置增量同步与安全移除：覆盖 JSON（Claude/Cursor/OpenCo
     syncAgentMcp({
       targetId: 'opencode',
       homeDir: tempHome,
+      env: {},
       libraryRoot,
       baseUrl: 'http://127.0.0.1:18998',
       nodePath: 'node',
