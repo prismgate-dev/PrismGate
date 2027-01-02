@@ -1,7 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Badge, Button, Panel, Select, Spinner, Tag, Textarea } from '../../desktop/src/components.js';
-import { MarkdownView } from '../../desktop/src/pages/MarkdownView.js';
-import { type FetchMediaPreview, MediaPreview } from '../../desktop/src/pages/MediaPreview.js';
+import {
+  Badge,
+  Button,
+  type FetchMediaPreview,
+  MarkdownView,
+  MediaPreview,
+  Panel,
+  Select,
+  Spinner,
+  Tag,
+  Textarea,
+} from '@prismgate/ui';
 
 export function usePlaygroundPageState() {
   const [modalityFilter, setModalityFilter] = useState<ModalityKey>('all');

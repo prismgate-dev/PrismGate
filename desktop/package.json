@@ -1,14 +1,14 @@
 {
   "name": "prismgate-desktop",
   "private": true,
-  "version": "3.0.0-beta.2",
+  "version": "3.0.0-beta.3",
   "type": "module",
   "main": "dist/main.cjs",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "lint": "biome lint --config-path .. src ../packages/gateway/src ../packages/ui/src ../packages/plugin-sdk",
+    "lint": "biome lint --config-path .. src ../packages/gateway/src ../packages/core-contracts/src ../packages/ui/src ../packages/plugin-sdk ../plugins",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && node build.mjs && tailwindcss -i src/theme.css -o dist/view.css --minify",
     "dev": "node dev.mjs",

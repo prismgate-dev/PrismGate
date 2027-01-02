@@ -5,8 +5,7 @@
 @source "./components.tsx";
 @source "./pages";
 @source "./modals";
-@source "../../plugins/core-playground";
-@source "../../plugins/core-mcp";
+@source "../../plugins";
 
 @layer components {
   /* Magpie 风格一体化无边框顶栏：拖拽区 + 交互防穿透 + 原生窗口控件留白 */

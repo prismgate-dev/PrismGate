@@ -646,23 +646,32 @@ else {
             clipboard.writeText(text);
             return { data: true };
           }
-          if (action === 'openSkillFolder') {
-            const raw = typeof args?.dir === 'string' ? args.dir.trim() : '';
-            if (!raw || !path.isAbsolute(raw)) return { error: '无效的 Skill 目录路径' };
-            const resolved = path.resolve(raw);
-            const skillMd = path.join(resolved, 'SKILL.md');
-            const isLibraryRoot =
-              path.basename(resolved).toLowerCase() === 'agent-library' &&
-              resolved.startsWith(path.resolve(home));
-            if (isLibraryRoot && fs.existsSync(resolved)) {
-              await shell.openPath(resolved);
-              return { data: resolved };
+          if (action === 'revealManagedResource') {
+            const token = typeof args?.token === 'string' ? args.token.trim() : '';
+            if (!token) return { error: '无效的受控资源句柄' };
+            const resolvedRes = await call('resolveRevealResource', { token });
+            if (resolvedRes?.error) return resolvedRes;
+            const targetPath =
+              typeof resolvedRes?.data?.targetPath === 'string' ? resolvedRes.data.targetPath.trim() : '';
+            const kind = resolvedRes?.data?.kind === 'file' ? 'file' : 'dir';
+            const showItemInFolder = resolvedRes?.data?.showItemInFolder === true;
+            if (!targetPath || !path.isAbsolute(targetPath)) return { error: '无效的受控资源路径' };
+            if (/^(\\\\|\/\/)/.test(targetPath)) return { error: '不允许打开网络或设备路径' };
+            const safePath = path.resolve(targetPath);
+            let stat: fs.Stats | null = null;
+            try {
+              stat = fs.statSync(safePath);
+            } catch {}
+            if (!stat || (kind === 'file' ? !stat.isFile() : !stat.isDirectory())) {
+              return { error: kind === 'file' ? '目标受控文件不存在' : '目标受控目录尚未创建' };
             }
-            if (path.basename(resolved).toLowerCase() !== 'prismgate' || !fs.existsSync(skillMd)) {
-              return { error: '未找到已链接的 PrismGate Skill 文件' };
+            if (showItemInFolder) {
+              shell.showItemInFolder(safePath);
+              return { data: safePath };
             }
-            shell.showItemInFolder(skillMd);
-            return { data: skillMd };
+            const openErr = await shell.openPath(safePath);
+            if (openErr) return { error: `无法打开受控目录：${openErr}` };
+            return { data: safePath };
           }
           if (action === 'importProvider') {
             const selection = await dialog.showOpenDialog(win!, {

@@ -86,6 +86,12 @@ function readPluginFiles(dir, names, localFile) {
 }
 
 function scanCodePlugin(dir, pkg, manifest, localFile) {
+  const seenFiles = new Set();
+  for (const rawName of pkg.files) {
+    const key = String(rawName).toLowerCase();
+    if (seenFiles.has(key)) throw Error('代码插件文件名重复 ' + rawName);
+    seenFiles.add(key);
+  }
   const names = Array.from(new Set([...pkg.files, 'package.json'])).sort();
   const files = readPluginFiles(dir, names, localFile);
   return {

@@ -13,10 +13,21 @@ const root = new URL(
 if (root.protocol !== 'http:' || root.hostname !== '127.0.0.1' || root.username || root.password)
   throw Error('仅支持本机 PrismGate');
 const keyFile = process.env.PRISMGATE_API_KEY_FILE || process.env.GM_API_KEY_FILE;
-const key =
-  process.env.PRISMGATE_API_KEY ||
-  process.env.GM_API_KEY ||
-  (keyFile ? (await readFile(keyFile, 'utf8')).trim() : '');
+const directEnvKey = (process.env.PRISMGATE_API_KEY || process.env.GM_API_KEY || '').trim();
+let cachedKey = directEnvKey;
+
+async function resolveKey(forceReload = false) {
+  if (directEnvKey) return directEnvKey;
+  if (!forceReload && cachedKey) return cachedKey;
+  if (keyFile) {
+    try {
+      cachedKey = (await readFile(keyFile, 'utf8')).trim();
+    } catch {
+      cachedKey = '';
+    }
+  }
+  return cachedKey;
+}
 
 // 旧版网关尚未实现 /api/v1-gateway/mcp-policy（鉴权通过后返回 404/405）时的安全降级集合：
 // 仅保留无副作用、无计费风险的只读发现/查询工具，阻断生成与取消类工具。
@@ -28,31 +39,42 @@ const LEGACY_READONLY_TOOLS = new Set([
   'get_task',
 ]);
 
+async function fetchWithKeyReload(url, buildInit) {
+  let k = await resolveKey(false);
+  if (!k) throw Error('未配置本机子密钥');
+  let r = await fetch(url, buildInit(k));
+  if (r.status === 401 && !directEnvKey && keyFile) {
+    const fresh = await resolveKey(true);
+    if (fresh && fresh !== k) {
+      r = await fetch(url, buildInit(fresh));
+    }
+  }
+  return r;
+}
+
 async function request(path, data, raw = false) {
-  if (!key) throw Error('未配置本机子密钥');
   const url = new URL(path, root);
   if (url.origin !== root.origin) throw Error('禁止跨站');
-  const r = await fetch(url, {
+  const r = await fetchWithKeyReload(url, (k) => ({
     method: data ? 'POST' : 'GET',
     redirect: 'error',
-    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+    headers: { Authorization: 'Bearer ' + k, 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
     signal: AbortSignal.timeout(120000),
-  });
+  }));
   if (!r.ok) throw Error('HTTP ' + r.status);
   return raw ? Buffer.from(await r.arrayBuffer()) : r.json();
 }
 
 async function fetchPolicyState() {
-  if (!key) throw Error('未配置本机子密钥');
   const url = new URL('/api/v1-gateway/mcp-policy', root);
   if (url.origin !== root.origin) throw Error('禁止跨站');
-  const r = await fetch(url, {
+  const r = await fetchWithKeyReload(url, (k) => ({
     method: 'GET',
     redirect: 'error',
-    headers: { Authorization: 'Bearer ' + key },
+    headers: { Authorization: 'Bearer ' + k },
     signal: AbortSignal.timeout(15000),
-  });
+  }));
   if (r.status === 404 || r.status === 405) {
     return { mode: 'legacy-readonly', policy: null };
   }

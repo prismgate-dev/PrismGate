@@ -103,6 +103,9 @@ test('GET /health 与 /healthz 无需子密钥返回 200 最小存活态且拒�
   }
 });
 
+import { createBuiltinRuntime } from '../../packages/gateway/src/builtin/runtime.ts';
+import { resolveMcpPolicy } from '../../plugins/core-mcp/backend/policy.ts';
+
 test('GET /api/v1-gateway/mcp-policy 需子密钥鉴权、以只读方式校验并实时反映 core.mcp 策略', async () => {
   const { router } = await loadRoutesModule();
   const store = new Map([
@@ -118,7 +121,39 @@ test('GET /api/v1-gateway/mcp-policy 需子密钥鉴权、以只读方式校验�
     }
     return [];
   };
-  const r = router(run, (k) => store.get(k) ?? null, (k, v) => store.set(k, v));
+  const builtinRuntime = createBuiltinRuntime(
+    [
+      {
+        id: 'core.mcp',
+        activate(ctx) {
+          ctx.registerReadonlyRoute({
+            method: 'GET',
+            path: '/api/v1-gateway/mcp-policy',
+            auth: 'subkey-readonly',
+            handler: () => resolveMcpPolicy(ctx.isEnabled(), ctx.getConfig()),
+          });
+        },
+      },
+    ],
+    {
+      home: root,
+      runtimeDir: path.join(root, 'desktop'),
+      nodePath: process.execPath,
+      getApiPort: () => 18998,
+      isModuleEnabled: (id) => store.get('core-plugins')?.[id] !== false,
+      getModuleConfig: (id) => store.get(`core-plugin-config/${id}`) || {},
+      managedKey: { readExistingPath: () => null, ensure: async () => '' },
+    },
+  );
+  const r = router(
+    run,
+    (k) => store.get(k) ?? null,
+    (k, v) => store.set(k, v),
+    undefined,
+    undefined,
+    () => true,
+    () => builtinRuntime.getReadonlyRoutes(),
+  );
   const app = r.createApp();
   await app.listen({ host: '127.0.0.1', port: 0 });
   const base = `http://127.0.0.1:${app.server.address().port}`;

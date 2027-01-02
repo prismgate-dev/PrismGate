@@ -4,11 +4,13 @@
 
 ## 基线
 
-- **当前源码版本**：`3.0.0-beta.2`（与 `package.json` 保持一致）
-- **活跃主线**：`protocolVersion: 1` 零耦合协议封口 + 独立仓 Agent 自治基座 + 黑盒插件 SDK 契约自足包
-- **已就绪未合入基线**：
-  - `feat/account-prompt-select-field`（`608173ef`）：6 种通用账号表单原语封口、`protocol-contract-lock.test.mjs` 契约锁与领域词棘轮、三级 Agent 规则入口。
-  - `feat/agent-foundation-and-blackbox-sdk`：独立仓 Agent 基建（`agent:resume`、`context:check`、`NOW.md`）与黑盒插件 SDK（`CONTRACT.md`、结构化校验报错、`prismgate test` Mock Host、`PROTOCOL_GAP.md`）。
+- **当前源码版本**：`3.0.0-beta.3`（与 `package.json` 保持一致）
+- **活跃主线**：`protocolVersion: 1` 零耦合协议封口 + 内置扩展（`core-mcp`）宿主解耦 + 跨 Agent Skills/MCP 加固
+- **近期已落地基线**：
+  - 外部插件零耦合与黑盒 SDK：`protocol-contract-lock.test.mjs`、`zero-coupling-guard.test.mjs`、`CONTRACT.md`、`prismgate test` Mock Host。
+  - 跨 Agent Skills（符号链接 / 副本分发、Claude Desktop Cowork、OpenMausBot、Kimi 1.x）与 MCP 配置（JSONC、Copilot/Cline/DSH/Zed、600s 超时、托管密钥热重载）全面加固。
+  - 内置模块边界治理（M0–M5 全量完成）：新增私有 `packages/core-contracts/`、`scripts/builtin-registry.mjs` 单一注册表、`packages/gateway/src/builtin/runtime.ts`、`desktop/src/workbench/BuiltinViewHost.tsx`、`revealManagedResource` 句柄与 `tests/unit/builtin-module-boundary.test.mjs` 门禁；`core-mcp` 与 `core-playground` 均已通过 `<BuiltinViewHost />` 接入，`desktop/src/index.tsx` 零静态导入 `plugins/core-*`，反向依赖归零。
+  - 插件 0 耦合与自闭环完备性验证（V0–V5 全量落地）：新增四层 `scripts/verify-architecture.mjs`（L1 TS AST + L2 esbuild `metafile`/交付闭包/双 TypeChecker 契约快照 + L3 上游账本/Mock-宿主差分/停用竞态与 TTL + L4 身份替换与 8/8 守卫变异自检）与 `prismgate verify`，并修复 `stage.mjs` 漏 `check.mjs`、`core-mcp` 反向 `require` 等 5 项实测缺口。
 
 ## 明确排除项
 

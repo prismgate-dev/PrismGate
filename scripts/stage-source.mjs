@@ -27,6 +27,7 @@ const ALLOWED_DIR_PREFIXES = [
   'config/',
   'desktop/',
   'docs/',
+  'packages/core-contracts/',
   'packages/gateway/',
   'packages/plugin-sdk/',
   'packages/ui/',

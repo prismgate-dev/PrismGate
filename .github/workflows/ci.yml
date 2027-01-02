@@ -63,6 +63,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck --prefix desktop
       - run: npm run inventory:check
+      - run: npm run registry:builtin:check
+      - run: npm run verify:architecture -- --profile pr
       - run: npm run build
       - run: npm run test:unit
 

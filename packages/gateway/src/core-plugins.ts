@@ -1,5 +1,9 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import {
+  BUILTIN_MANIFESTS,
+  BUILTIN_WORKSPACE_PROFILES,
+} from '../../core-contracts/src/registry.generated.js';
 
 export type CorePluginCategory = 'workspace' | 'manage' | 'system' | 'protocol';
 
@@ -253,114 +257,18 @@ export function createPluginKernel(): PluginKernel {
   };
 }
 
-const embedded: CoreManifest[] = [
-  {
-    id: 'core.overview',
-    dir: 'core-overview',
-    name: '工作台概览',
-    description: '展示运行状态、网关地址、可用账号与近期任务。',
-    category: 'workspace',
-    pageKey: 'overview',
-    defaultEnabled: true,
-    disableImpact: '隐藏概览入口，打开应用时自动进入插件中心',
-    configSchema: [{ key: 'showRecentTasks', label: '展示近期任务卡片', type: 'boolean', default: true }],
-  },
-  {
-    id: 'core.playground',
-    dir: 'core-playground',
-    name: '多模态演练场',
-    description: '在本机网关试用文本、图像、视频与音频模型。',
-    category: 'workspace',
-    pageKey: 'playground',
-    defaultEnabled: true,
-    disableImpact: '隐藏多模态演练场页面',
-    configSchema: [],
-  },
-  {
-    id: 'core.routes',
-    dir: 'core-routes',
-    name: '路由策略',
-    description: '配置多模型容灾队列、优先级回退与路由预检。',
-    category: 'workspace',
-    pageKey: 'route',
-    defaultEnabled: true,
-    disableImpact: '隐藏路由策略页，且停用 group/* 路由组转发（仅保留直连模型）',
-    configSchema: [],
-  },
-  {
-    id: 'core.tasks',
-    dir: 'core-tasks',
-    name: '任务与作品',
-    description: '查看历史生成任务、媒体预览与作品归档。',
-    category: 'workspace',
-    pageKey: 'tasks',
-    defaultEnabled: true,
-    disableImpact: '隐藏任务与作品页并暂停前端任务轮询（不删除历史任务与媒体）',
-    configSchema: [],
-  },
-  {
-    id: 'core.analytics',
-    dir: 'core-analytics',
-    name: '用量统计',
-    description: '按时间统计模型调用次数、成功率与平均耗时。',
-    category: 'manage',
-    pageKey: 'stats',
-    defaultEnabled: true,
-    disableImpact: '隐藏用量统计页并停用后台统计聚合查询',
-    configSchema: [],
-  },
-  {
-    id: 'core.access',
-    dir: 'core-access',
-    name: 'API 接入',
-    description: '管理 OpenAI 兼容网关地址、子密钥签发与客户端接入示例。',
-    category: 'manage',
-    pageKey: 'access',
-    defaultEnabled: true,
-    disableImpact: '隐藏 API 接入与子密钥管理页（已签发密钥不受影响）',
-    configSchema: [],
-  },
-  {
-    id: 'core.mcp',
-    dir: 'core-mcp',
-    name: 'MCP & Skills',
-    description: '为外部 AI Agent 提供一键安装的 Agent Skill 与本机 MCP 工具接入配置。',
-    category: 'protocol',
-    pageKey: 'mcp',
-    featureKey: 'mcp',
-    defaultEnabled: true,
-    disableImpact: '隐藏 MCP & Skills 接入页并标记本机 MCP / Skill 工具服务为停用',
-    configSchema: [
-      { key: 'exposeImage', label: '暴露生图工具', type: 'boolean', default: true },
-      { key: 'exposeVideo', label: '暴露生视频工具', type: 'boolean', default: true },
-      { key: 'exposeAudio', label: '暴露语音与音乐工具', type: 'boolean', default: true },
-    ],
-  },
-  {
-    id: 'core.storage',
-    dir: 'core-storage',
-    name: '存储治理',
-    description: '管理隔离浏览器缓存、孤儿目录回收、资产配额与 SQLite 空间压缩。',
-    category: 'system',
-    featureKey: 'storage',
-    defaultEnabled: true,
-    disableImpact: '隐藏设置内存储面板并真正暂停后台自动缓存清理定时任务',
-    configSchema: [
-      { key: 'autoCleanEnabled', label: '启用后台定时缓存维护', type: 'boolean', default: true },
-    ],
-  },
-  {
-    id: 'core.backup',
-    dir: 'core-backup',
-    name: '配置与快照备份',
-    description: '管理配置快照、备份与旧版数据迁移。',
-    category: 'system',
-    featureKey: 'backup',
-    defaultEnabled: true,
-    disableImpact: '隐藏设置内备份与旧版迁移区块（已有备份文件保留）',
-    configSchema: [],
-  },
-];
+const embedded: CoreManifest[] = BUILTIN_MANIFESTS.map((m) => ({
+  id: m.id,
+  dir: m.dir,
+  name: m.name,
+  description: m.description,
+  category: m.category as CorePluginCategory,
+  ...(m.pageKey ? { pageKey: m.pageKey } : {}),
+  ...(m.featureKey ? { featureKey: m.featureKey } : {}),
+  defaultEnabled: m.defaultEnabled,
+  disableImpact: m.disableImpact || '',
+  configSchema: m.configSchema.map((f) => ({ ...f })),
+}));
 
 const pluginsRoot = process.env.PRISMGATE_PLUGINS_DIR || path.resolve(__dirname, '../../plugins');
 
@@ -401,32 +309,12 @@ export const CORE_PLUGINS: readonly CorePluginDefinition[] = embedded.map((fallb
 
 export const CORE_PLUGIN_IDS: ReadonlySet<string> = new Set(CORE_PLUGINS.map((p) => p.id));
 
-export const WORKSPACE_PROFILES: readonly WorkspaceProfile[] = [
-  {
-    id: 'full',
-    name: '全能工作台',
-    description: '开启全部内置插件。',
-    enabledIds: CORE_PLUGINS.map((p) => p.id),
-  },
-  {
-    id: 'gateway-minimal',
-    name: '极简纯 API 网关',
-    description: '保留概览、路由策略与 API 接入。',
-    enabledIds: ['core.overview', 'core.routes', 'core.access'],
-  },
-  {
-    id: 'creator-studio',
-    name: '创作演练台',
-    description: '专注多模态演练、任务作品与存储治理。',
-    enabledIds: ['core.overview', 'core.playground', 'core.tasks', 'core.storage'],
-  },
-  {
-    id: 'mcp-developer',
-    name: 'MCP 开发者模式',
-    description: '配置 MCP 与 API 接入，管理路由并查看用量。',
-    enabledIds: ['core.overview', 'core.access', 'core.mcp', 'core.routes', 'core.analytics'],
-  },
-];
+export const WORKSPACE_PROFILES: readonly WorkspaceProfile[] = BUILTIN_WORKSPACE_PROFILES.map((p) => ({
+  id: p.id,
+  name: p.name,
+  description: p.description,
+  enabledIds: [...p.enabledIds],
+}));
 
 // 历史版本曾暴露但无实际读取方的配置键：界面已隐藏，但允许旧已保存配置平滑兼容不报错。
 const LEGACY_IGNORED_CONFIG_KEYS: Readonly<Record<string, ReadonlySet<string>>> = {
@@ -469,56 +357,6 @@ export function validateCorePluginConfig(def: CorePluginDefinition, input: unkno
       );
   }
   return resolveCorePluginConfig(def, input);
-}
-
-export type McpToolPolicy = {
-  enabled: boolean;
-  exposeImage: boolean;
-  exposeVideo: boolean;
-  exposeAudio: boolean;
-  categories: {
-    image: boolean;
-    video: boolean;
-    audio: boolean;
-  };
-  disabledTools: string[];
-};
-
-const MCP_CATEGORY_TOOL_MAP = {
-  image: ['generate_image'],
-  video: ['generate_video'],
-  audio: ['generate_music', 'text_to_speech', 'transcribe_audio'],
-} as const;
-
-export function resolveMcpPolicy(
-  savedCorePlugins?: Record<string, boolean> | null,
-  savedMcpConfig?: unknown,
-): McpToolPolicy {
-  const def = CORE_PLUGINS.find((p) => p.id === 'core.mcp')!;
-  const enabled =
-    savedCorePlugins && typeof savedCorePlugins === 'object' && typeof savedCorePlugins['core.mcp'] === 'boolean'
-      ? savedCorePlugins['core.mcp']
-      : def.defaultEnabled;
-  const cfg = resolveCorePluginConfig(def, savedMcpConfig);
-  const exposeImage = Boolean(cfg.exposeImage);
-  const exposeVideo = Boolean(cfg.exposeVideo);
-  const exposeAudio = Boolean(cfg.exposeAudio);
-  const disabledTools: string[] = [];
-  if (!exposeImage) disabledTools.push(...MCP_CATEGORY_TOOL_MAP.image);
-  if (!exposeVideo) disabledTools.push(...MCP_CATEGORY_TOOL_MAP.video);
-  if (!exposeAudio) disabledTools.push(...MCP_CATEGORY_TOOL_MAP.audio);
-  return {
-    enabled,
-    exposeImage,
-    exposeVideo,
-    exposeAudio,
-    categories: {
-      image: exposeImage,
-      video: exposeVideo,
-      audio: exposeAudio,
-    },
-    disabledTools,
-  };
 }
 
 export function resolveCorePluginStates(

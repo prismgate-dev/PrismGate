@@ -67,19 +67,12 @@ if (existsSync(preinstallPath)) {
 const pluginsDir = resolve(desktop, '../plugins');
 const sdk = 'packages/plugin-sdk';
 mkdirSync(join(dest, sdk), { recursive: true });
-for (const f of ['index.mjs', 'instantiate.mjs', 'context.mjs', 'entitlement.mjs', 'web-provider.mjs', 'provider.mjs', 'testing.mjs', 'validation.mjs'])
+for (const f of ['index.mjs', 'instantiate.mjs', 'context.mjs', 'entitlement.mjs', 'web-provider.mjs', 'provider.mjs', 'testing.mjs', 'check.mjs', 'validation.mjs'])
   copyFileSync(resolve(desktop, '..', sdk, f), join(dest, sdk, f));
-const CORE_PLUGIN_DIRS = [
-  'core-overview',
-  'core-playground',
-  'core-routes',
-  'core-tasks',
-  'core-analytics',
-  'core-access',
-  'core-mcp',
-  'core-storage',
-  'core-backup',
-];
+const CORE_PLUGIN_DIRS = readdirSync(pluginsDir, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory() && entry.name.startsWith('core-'))
+  .map((entry) => entry.name)
+  .sort();
 for (const dir of CORE_PLUGIN_DIRS) {
   const srcFile = join(pluginsDir, dir, 'plugin.json');
   if (!existsSync(srcFile)) continue;

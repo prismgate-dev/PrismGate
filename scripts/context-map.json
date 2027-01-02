@@ -95,29 +95,43 @@
       ]
     },
     "core-mcp": {
-      "summary": "9 个内置 core-* 模块、事件总线与 MCP 工具清单",
+      "summary": "9 个内置 core-* 模块、私有内置模块契约、事件总线与 MCP/Skills 适配",
       "sources": [
         "plugins/",
+        "packages/core-contracts/",
+        "packages/gateway/src/builtin/",
         "desktop/mcp.mjs",
         "desktop/mcp-tools.json",
         "packages/gateway/src/core-plugins.ts",
         "packages/gateway/src/event-bus.ts",
+        "scripts/builtin-registry.mjs",
+        "scripts/verify-architecture.mjs",
+        "scripts/architecture/",
+        "scripts/architecture-allowlist.json",
         "scripts/generate-inventory.mjs"
       ],
       "read": [
         "docs/inventory.md",
-        "docs/architecture.md"
+        "docs/architecture.md",
+        "ARCHITECTURE-PRINCIPLES.md"
       ],
       "tests": [
+        "tests/unit/architecture-verifier.test.mjs",
+        "tests/unit/builtin-module-boundary.test.mjs",
+        "tests/unit/agent-skills.test.mjs",
+        "tests/unit/core-plugins.test.mjs",
         "tests/unit/p1-contributes-and-event-bus.test.mjs",
         "tests/unit/zero-coupling-guard.test.mjs"
       ],
       "commands": [
-        "npm run inventory:check"
+        "npm run inventory:check",
+        "npm run registry:builtin:check",
+        "npm run verify:architecture -- --profile pr"
       ],
       "review": [
         "确认 plugins/ 仍仅保留 9 个 core-* 模块，未放回外部产品插件",
-        "修改 MCP 工具或内置清单后必须执行 npm run inventory 刷新 docs/inventory.md"
+        "确认 plugins/core-* 不反向依赖 desktop/src 或 packages/gateway/src，且 packages/core-contracts 未导出到 plugin-sdk",
+        "修改内置清单或 MCP 工具后必须执行 node scripts/builtin-registry.mjs 与 npm run inventory"
       ]
     },
     "desktop": {
